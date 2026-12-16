@@ -1,0 +1,4 @@
+PRIVATE PAYROLL SOFTWARE AND DATA
+
+This package contains real employee, salary and bank data (Readypay.mdb, companies 001-050).
+Install only on authorised computers. An existing Readypay.mdb in the install folder is never overwritten and is kept when you uninstall.

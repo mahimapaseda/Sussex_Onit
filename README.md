@@ -34,7 +34,14 @@ If you get the client's live `Readypay.mdb`, replace `DB/Readypay.mdb` with it.
 
 The file is a Jet 4 `.mdb` protected with a database password that the application supplies itself. The app expects a file
 called exactly `Readypay.mdb`: `tools\Use-Database.bat` copies the master into `ONIT1\Readypay.mdb` (git-ignored, never commit it).
-## Running it on Windows 10/11
+## One-file installer (recommended)
+
+Download **`ONITPMS-Setup-1.3.0.exe`** from the GitHub release and run it as administrator. It installs the app to `C:\ONIT1` with
+all support controls, registers the 32-bit ActiveX controls, installs the full master database (`Readypay.mdb`, all 50 companies,
+real data) and creates Desktop / Start Menu shortcuts that start the app already configured. An existing `Readypay.mdb` in the
+install folder is never overwritten and is kept on uninstall. Rebuild with Inno Setup: `ISCC installer\ONITPMS.iss`.
+
+## Running it on Windows 10/11 (manual)
 
 The app is **32-bit**, so it needs the 32-bit ActiveX controls registered.
 
