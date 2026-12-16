@@ -1,4 +1,4 @@
-# Analysis of the Sussex_Onit files (December 2026)
+﻿# Analysis of the Sussex_Onit files (December 2026)
 
 ## What the project is
 - Compiled VB6 (32-bit, `msvbvm60`) payroll application "ONIT PMS" / "ReadyPay", Onit Technologies (Pvt.) Ltd.
@@ -12,8 +12,8 @@ Newest is `ONIT1/ONITPMS.exe` (1.00.0265). Older builds are in `archive/old-buil
 names from 30-09-2019 to 05-03-2026). `ReadyPay`, `ReadyBonus`, `ReadyPay1.exe` are much older programs (2002-2018).
 
 ## Databases
-- `DB/Readypay_49companies.mdb` (189 MB): companies 001-049.
-- `DB/Readypay_50companies_with_050.mdb` (187 MB): companies 001-050; log entry "Add New Company - SUSSEX COLLEGE" on 21/07/2020.
+- `archive/old-databases/Readypay_49companies.mdb` (189 MB): companies 001-049 (older copy, formerly `DB/Readypay.mdb`).
+- `DB/Readypay.mdb` (187 MB, master): companies 001-050; log entry "Add New Company - SUSSEX COLLEGE" on 21/07/2020.
 - The two files diverge: activity per year differs (the 49-company file has more rows for 2018-2021), but the 50-company
   file's log ends one day later (28/01/2022 vs 27/01/2022). Neither is guaranteed to be the client's live database; get the
   current `Readypay.mdb` from the client if exact figures matter.
@@ -53,4 +53,5 @@ names from 30-09-2019 to 05-03-2026). `ReadyPay`, `ReadyBonus`, `ReadyPay1.exe` 
   files and scratch files (TeamViewer, PSD, JPG, setup log) into `archive/`.
 - Reports that the newest exe does not reference by name, but which may be loaded through sub-reports or built-up names
   (for example `RptSncQSub`, `RptT9Report`, `RptTimeInOut`), were left in `ONIT1/` on purpose.
-- Renamed `DB/Readypay.mdb` and `DB/New folder/Readypay.mdb` to descriptive names.
+- Made the 50-company database the single master `DB/Readypay.mdb` and moved the 49-company copy to `archive/old-databases/` (not merged: the files are diverging copies of the same DB).
+

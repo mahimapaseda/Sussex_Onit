@@ -1,4 +1,4 @@
-# Sussex_Onit - ONIT PMS (ReadyPay) payroll system
+﻿# Sussex_Onit - ONIT PMS (ReadyPay) payroll system
 
 Compiled **Visual Basic 6** payroll application (ONIT PMS, built on ReadyPay, vendor: Onit Technologies) used by the
 Sussex / Ceylinco educational group in Sri Lanka (EPF, ETF, PAYE, bank transfers, payslips, Crystal Reports 8 reports).
@@ -17,29 +17,29 @@ The repository holds the **binaries and data only - there is no VB6 source code*
 | `ONIT1/Support/` | ActiveX controls / DLLs the app needs (ProtoView OCX, Crystal runtime, MS controls). |
 | `ONIT1/Bats/`, `ONIT1/DiskettTransfer/` | Print batch files and bank-transfer text files written by the app. |
 | `ONIT1/Bonus/`, `ONIT1/TEMPLATES/`, `ONIT1/Images/` | Bonus tool, Word templates, images. |
-| `DB/` | Payroll databases (stored with **Git LFS**), see below. |
+| `DB/` | The master payroll database `Readypay.mdb` (stored with **Git LFS**), see below. |
 | `tools/` | Helper scripts: register controls, launch, choose database. |
 | `archive/` | Old exe builds, old/duplicate reports, VSS `.topi` leftovers, scratch files. Not needed to run the app. |
 | `docs/ANALYSIS.md` | Findings from the analysis of the files. |
 
-## Databases (`DB/`)
+## Database (`DB/`)
 
-| File | Companies | Notes |
-|---|---|---|
-| `Readypay_49companies.mdb` | 001 - 049 | Last company: 049 JS PRINTERS & PUBLISHERS. |
-| `Readypay_50companies_with_050.mdb` | 001 - 050 | Also has 050 SUSSEX COLLEGE (added 21/07/2020). Activity log runs to 28/01/2022. |
+There is now **one master database**: `DB/Readypay.mdb` (stored with **Git LFS**). It has companies 001 - 050, including
+050 SUSSEX COLLEGE (added 21/07/2020); its activity log runs to 28/01/2022.
 
-Both are Jet 4 `.mdb` files protected with a database password that the application supplies itself. The app expects a
-file called exactly `Readypay.mdb`. Use `tools\Use-Database.bat 49` or `50` to copy one into `ONIT1\Readypay.mdb`.
-Never commit `ONIT1\Readypay.mdb` (it is git-ignored) - the master copies are the ones in `DB/`.
+The older copy with only companies 001 - 049 is kept for reference in `archive/old-databases/Readypay_49companies.mdb`.
+The two files were not merged because they are diverging copies of the same database (row counts differ for 2018-2021).
+If you get the client's live `Readypay.mdb`, replace `DB/Readypay.mdb` with it.
 
+The file is a Jet 4 `.mdb` protected with a database password that the application supplies itself. The app expects a file
+called exactly `Readypay.mdb`: `tools\Use-Database.bat` copies the master into `ONIT1\Readypay.mdb` (git-ignored, never commit it).
 ## Running it on Windows 10/11
 
 The app is **32-bit**, so it needs the 32-bit ActiveX controls registered.
 
 1. Install Git LFS and clone, or run `git lfs pull`, so the `.mdb` files are real files and not pointers.
 2. Right-click `tools\Register-Admin.bat` -> **Run as administrator** (once per PC).
-3. Run `tools\Use-Database.bat 50` (or `49`).
+3. Run `tools\Use-Database.bat` (copies the master database into `ONIT1`).
 4. Run `tools\Launch-ONIT.bat`.
 5. First start shows **Configure Database**: choose *Use Microsoft Access*, enter the folder that contains `Readypay.mdb`
    (for example the full path of `ONIT1`), click *Test Connection*, then *Apply*. The app then shows the login screen.
@@ -53,3 +53,4 @@ The app is **32-bit**, so it needs the 32-bit ActiveX controls registered.
   strings or database; if a newer build is needed, request it from the vendor.
 - Four 2018 database backups and a 170 MB `.topi` copy are kept only on the original PC in `archive/local-only/`
   (git-ignored) because of GitHub's 100 MB file limit.
+
