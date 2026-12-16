@@ -67,3 +67,28 @@ names from 30-09-2019 to 05-03-2026). `ReadyPay`, `ReadyBonus`, `ReadyPay1.exe` 
     are here as `archive/old-databases/Readypay_49companies.mdb` and `DB/Readypay.mdb`.
 - Made the 50-company database the single master `DB/Readypay.mdb` and moved the 49-company copy to `archive/old-databases/` (not merged: the files are diverging copies of the same DB).
 
+
+## Full repository inventory (v1.1.0 review, December 2026)
+| Area | Files | Notes |
+|---|---|---|
+| ONIT1/ | 217 | 66 DLL, 63 RPT, 32 OCX, 11 OCA, 24 TXT, 6 BAT, templates; runnable legacy app |
+| rchive/ | 76 | old exe builds, old DB backups (LFS), duplicate reports, VSS .topi leftovers |
+| webui/ | ~68 | Next.js 16 / React 19 / TypeScript + 
+ode:sqlite payroll system |
+| docs/ | 10 | analysis, functional test report, screenshots |
+| 	ools/, DB/ | 3 + 1 | Windows helper scripts; master Readypay.mdb (LFS) |
+
+Checks run for this release: 	sc --noEmit (clean), eslint app lib components (clean), py_compile migrate_mdb.py (OK).
+The GitHub repository is **private** (it contains real payroll data); webui/data/ (SQLite DB) is git-ignored.
+
+## Web UI (webui/) status
+- Real SQLite backend (webui/data/payroll.db, git-ignored) with auth (scrypt hashes), audit log, effective-dated statutory rates,
+  and a payroll engine (EPF/ETF, APIT, stamp duty, overtime, no-pay, loans).
+- **New in v1.1.0 - legacy history migration:** scripts/migrate_mdb.py now imports historical no-pay (TRNNPAY), processed
+  payroll (TRNSALA -> processed_payslips/periods), EPF/ETF ledgers (YEPFETF -> historical_epf_etf), tax ledgers
+  (YTaxSnc -> historical_tax), and clones every other non-empty legacy table into legacy_<Table> for full data parity.
+- **New:** GET /api/history?companyId=&periodKey= (authenticated) lazy-loads one period's payslips/no-pay; bootstrap only
+  ships data from 2024-01 onward to keep the initial payload small. Reports call loadPeriodHistory before generating, and the
+  report year selector now covers 2002-2027.
+- Known caveats: default seeded accounts (ADMIN/admin123, DEMO/demo) must be changed before any real use; historical
+  payslip asic is estimated from the current employee master, and llowance is derived as gross - basic - overtime.

@@ -213,6 +213,24 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS idx_employees_company ON employees(company_id);
 CREATE INDEX IF NOT EXISTS idx_nopay_company_period ON nopay_postings(company_id, period_key);
 CREATE INDEX IF NOT EXISTS idx_loans_company ON loans(company_id);
+CREATE INDEX IF NOT EXISTS idx_payslips_company_period ON processed_payslips(company_id, period_key);
+
+CREATE TABLE IF NOT EXISTS historical_epf_etf (
+  company_id TEXT NOT NULL,
+  tax_year TEXT NOT NULL,
+  emp_id TEXT NOT NULL,
+  epf_no TEXT NOT NULL DEFAULT '',
+  payload_json TEXT NOT NULL,
+  PRIMARY KEY (company_id, tax_year, emp_id)
+);
+
+CREATE TABLE IF NOT EXISTS historical_tax (
+  company_id TEXT NOT NULL,
+  tax_year TEXT NOT NULL,
+  emp_id TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  PRIMARY KEY (company_id, tax_year, emp_id)
+);
 `;
 
 declare global {
@@ -400,7 +418,7 @@ export function getBootstrapData(user: { username: string; role: string } | null
     }));
 
   const nopay: NoPay[] = db
-    .prepare("SELECT * FROM nopay_postings ORDER BY id DESC")
+    .prepare("SELECT * FROM nopay_postings WHERE period_key >= '2024-01' ORDER BY id DESC")
     .all()
     .map((r) => ({
       id: String(r.id),
@@ -435,7 +453,7 @@ export function getBootstrapData(user: { username: string; role: string } | null
   }
 
   const processedPayslips: Record<string, Record<string, PayslipCalc>> = {};
-  for (const r of db.prepare("SELECT * FROM processed_payslips").all()) {
+  for (const r of db.prepare("SELECT * FROM processed_payslips WHERE period_key >= '2024-01'").all()) {
     const key = `${r.company_id}|${r.period_key}`;
     if (!processedPayslips[key]) processedPayslips[key] = {};
     processedPayslips[key][String(r.emp_id)] = JSON.parse(String(r.payload_json)) as PayslipCalc;
@@ -484,4 +502,28 @@ export function getBootstrapData(user: { username: string; role: string } | null
     managedUsers,
     auditLogs,
   };
+}
+
+export function getPeriodHistory(companyId: string, periodKey: string): {
+  payslips: Record<string, PayslipCalc>;
+  nopay: NoPay[];
+} {
+  const db = getDb();
+  const payslips: Record<string, PayslipCalc> = {};
+  for (const r of db
+    .prepare("SELECT emp_id, payload_json FROM processed_payslips WHERE company_id = ? AND period_key = ?")
+    .all(companyId, periodKey)) {
+    payslips[String(r.emp_id)] = JSON.parse(String(r.payload_json)) as PayslipCalc;
+  }
+  const nopay: NoPay[] = db
+    .prepare("SELECT * FROM nopay_postings WHERE company_id = ? AND period_key = ?")
+    .all(companyId, periodKey)
+    .map((r) => ({
+      id: String(r.id),
+      companyId: String(r.company_id),
+      empId: String(r.emp_id),
+      days: Number(r.days),
+      periodKey: String(r.period_key),
+    }));
+  return { payslips, nopay };
 }

@@ -389,12 +389,149 @@ def main():
             )
         )
 
+    # 7. Historical No-Pay (TRNNPAY)
+    nopay_rows = []
+    for idx, row in enumerate(r.iter_rows(table_map["TRNNPAY"])):
+        cc = str(row.get("COMPCODE") or "").strip().zfill(3)
+        ec = str(row.get("EMPCODE") or "").strip()
+        emp_id = f"c{cc}-e{ec}"
+        if emp_id not in emp_basic_map:
+            continue
+        yr = str(row.get("NYEAR") or "").strip().zfill(4)
+        mo = str(row.get("NMONTH") or "").strip().zfill(2)
+        days = float(row.get("NPAYDAYS") or 0.0)
+        if not yr.isdigit() or not mo.isdigit() or days <= 0:
+            continue
+        nopay_rows.append((f"np-hist-{idx+1}", f"c{cc}", f"{yr}-{mo}", emp_id, days))
+
+    # 8. Historical Processed Payroll (TRNSALA -> processed_payslips + payroll_periods)
+    hist_periods = set()
+    hist_payslips = []
+    seen_slips = set()
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    for row in r.iter_rows(table_map["TRNSALA"]):
+        cc = str(row.get("COMPCODE") or "").strip().zfill(3)
+        ec = str(row.get("EMPCODE") or "").strip()
+        yr = str(row.get("YEAR") or "").strip().zfill(4)
+        mo = str(row.get("MONTH") or "").strip().zfill(2)
+        emp_id = f"c{cc}-e{ec}"
+        if emp_id not in emp_basic_map or not yr.isdigit() or not mo.isdigit():
+            continue
+        pkey = f"{yr}-{mo}"
+        skey = (f"c{cc}", pkey, emp_id)
+        if skey in seen_slips:
+            continue
+        seen_slips.add(skey)
+        hist_periods.add((f"c{cc}", pkey))
+
+        gross = float(row.get("GROSS") or 0.0)
+        nett = float(row.get("NETT") or 0.0)
+        epf_em = float(row.get("EPFAMTEM") or 0.0)
+        epf_co = float(row.get("EPFAMTCO") or 0.0)
+        etf = float(row.get("ETFAMT") or 0.0)
+        paye = float(row.get("PTAX") or 0.0) + float(row.get("LTAX") or 0.0)
+        stamp = float(row.get("STAMP") or 0.0)
+        tot_ded = float(row.get("TOTDED") or 0.0)
+        ot_amt = float(row.get("OTAMT") or 0.0)
+        np_days = float(row.get("NPAY") or 0.0)
+        epf_tot = float(row.get("EPFTOT") or 0.0)
+        tax_tot = float(row.get("TAXTOT") or 0.0)
+        basic_est = emp_basic_map[emp_id]
+
+        payload = {
+            "empId": emp_id,
+            "basic": basic_est,
+            "allowance": max(0.0, gross - basic_est - ot_amt),
+            "extraEarnings": 0,
+            "overtimeAmount": ot_amt,
+            "nopayDays": np_days,
+            "nopayDeduction": 0,
+            "gross": gross,
+            "epfBase": epf_tot,
+            "taxableGross": tax_tot,
+            "epfEmployee": epf_em,
+            "epfCompany": epf_co,
+            "etf": etf,
+            "paye": paye,
+            "stampDuty": stamp,
+            "loanRecovery": 0,
+            "extraDeductions": max(0.0, tot_ded - epf_em - paye - stamp),
+            "deductions": tot_ded,
+            "net": nett,
+            "lines": [
+                {"code": "GROSS", "label": "Gross pay", "type": "Earning", "amount": gross},
+                {"code": "EPF8", "label": "EPF (8%)", "type": "Deduction", "amount": epf_em},
+                {"code": "PAYE", "label": "PAYE", "type": "Deduction", "amount": paye},
+            ],
+        }
+        hist_payslips.append((f"c{cc}", pkey, emp_id, json.dumps(payload), now_iso))
+
+    # 9. Historical EPF/ETF & Tax ledgers (YEPFETF, YTaxSnc)
+    hist_epf = []
+    for row in r.iter_rows(table_map["YEPFETF"]):
+        cc = str(row.get("COMPCODE") or "").strip().zfill(3)
+        ec = str(row.get("EMPCODE") or "").strip()
+        yr = str(row.get("TYEAR") or "").strip()
+        if not cc.isdigit() or not ec or not yr:
+            continue
+        hist_epf.append((f"c{cc}", yr, f"c{cc}-e{ec}", str(row.get("EPFNO") or ""), json.dumps(row, default=str)))
+
+    hist_tax = []
+    for row in r.iter_rows(table_map["YTaxSnc"]):
+        cc = str(row.get("COMPCODE") or "").strip().zfill(3)
+        ec = str(row.get("EMPCODE") or "").strip()
+        yr = str(row.get("FYEAR") or "").strip()
+        if not cc.isdigit() or not ec or not yr:
+            continue
+        hist_tax.append((f"c{cc}", yr, f"c{cc}-e{ec}", json.dumps(row, default=str)))
+
+    # 10. Payslip print sequence (PaySlipSeq)
+    seq_labels = []
+    seen_seq = set()
+    seq_rows = sorted(
+        [row for row in r.iter_rows(table_map["PaySlipSeq"]) if row.get("Print") and row.get("ALDDNAME")],
+        key=lambda x: int(x.get("PrintOrder") or 999),
+    )
+    for row in seq_rows:
+        lbl = str(row.get("ALDDNAME") or "").strip()
+        if lbl and lbl not in seen_seq:
+            seen_seq.add(lbl)
+            seq_labels.append(lbl)
+            if len(seq_labels) >= 20:
+                break
+
     # Write to SQLite transactionally
+    cur.execute(
+        """CREATE TABLE IF NOT EXISTS historical_epf_etf (
+            company_id TEXT NOT NULL,
+            tax_year TEXT NOT NULL,
+            emp_id TEXT NOT NULL,
+            epf_no TEXT NOT NULL DEFAULT '',
+            payload_json TEXT NOT NULL,
+            PRIMARY KEY (company_id, tax_year, emp_id)
+        )"""
+    )
+    cur.execute(
+        """CREATE TABLE IF NOT EXISTS historical_tax (
+            company_id TEXT NOT NULL,
+            tax_year TEXT NOT NULL,
+            emp_id TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            PRIMARY KEY (company_id, tax_year, emp_id)
+        )"""
+    )
     cur.execute("PRAGMA foreign_keys = OFF")
     cur.execute("BEGIN")
     try:
-        for tbl in ["processed_payslips", "payroll_periods", "increments", "loans", "nopay_postings", "overtime_postings", "period_postings", "employees", "pay_codes", "master_items", "companies"]:
+        for tbl in ["historical_tax", "historical_epf_etf", "processed_payslips", "payroll_periods", "increments", "loans", "nopay_postings", "overtime_postings", "period_postings", "employees", "pay_codes", "master_items", "companies"]:
             cur.execute(f"DELETE FROM {tbl}")
+
+        if seq_labels:
+            cur.execute("DELETE FROM payslip_order")
+            cur.executemany(
+                "INSERT INTO payslip_order (position, label) VALUES (?, ?)",
+                [(i + 1, lbl) for i, lbl in enumerate(seq_labels)],
+            )
 
         cur.executemany(
             """INSERT INTO companies (
@@ -435,13 +572,119 @@ def main():
             increments,
         )
 
+        cur.executemany(
+            "INSERT INTO nopay_postings (id, company_id, period_key, emp_id, days) VALUES (?,?,?,?,?)",
+            nopay_rows,
+        )
+
+        cur.executemany(
+            "INSERT INTO payroll_periods (company_id, period_key, done_steps_json, closed, processed_at, closed_at) VALUES (?,?,?,?,?,?)",
+            [(cc, pk, '["postings","process","reports","monthend"]', 1, now_iso, now_iso) for cc, pk in hist_periods],
+        )
+
+        cur.executemany(
+            "INSERT INTO processed_payslips (company_id, period_key, emp_id, payload_json, calculated_at) VALUES (?,?,?,?,?)",
+            hist_payslips,
+        )
+
+        cur.executemany(
+            "INSERT OR IGNORE INTO historical_epf_etf (company_id, tax_year, emp_id, epf_no, payload_json) VALUES (?,?,?,?,?)",
+            hist_epf,
+        )
+
+        cur.executemany(
+            "INSERT OR IGNORE INTO historical_tax (company_id, tax_year, emp_id, payload_json) VALUES (?,?,?,?)",
+            hist_tax,
+        )
+
         cur.execute(
             "INSERT INTO audit_logs (username, company_id, action, details, created_at) VALUES (?, ?, ?, ?, ?)",
             (
                 "SYSTEM",
                 None,
                 "MIGRATE_MDB",
-                f"Cloned {len(companies)} companies, {len(employees)} employees, {len(pay_codes)} pay codes, {len(increments)} increments from {os.path.basename(mdb_path)}.",
+                f"Cloned {len(companies)} companies, {len(employees)} employees, {len(hist_payslips)} historical payslips, {len(nopay_rows)} no-pay records, {len(hist_epf)} EPF/ETF ledgers, {len(hist_tax)} tax ledgers from {os.path.basename(mdb_path)}.",
+                datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            ),
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
+    # 11. Clone ALL remaining non-empty user tables into legacy_<TableName> for 100% data parity
+    already_mapped = {
+        "COMPMF00",
+        "CompRegistDetails",
+        "PMASMF00",
+        "MASTER",
+        "ALDDMF00",
+        "Increments",
+        "TRNNPAY",
+        "TRNSALA",
+        "YEPFETF",
+        "YTaxSnc",
+        "PaySlipSeq",
+    }
+    legacy_counts = {}
+    cur.execute("BEGIN")
+    try:
+        for tname, tid in sorted(table_map.items()):
+            if tname in already_mapped:
+                continue
+            safe_tbl = "legacy_" + "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in tname)
+            td = r.parse_tdef(tid)
+            col_names = [c["name"] for c in td["cols"] if c["name"]]
+            if not col_names:
+                continue
+            # Deduplicate column names if any
+            seen_c = {}
+            unique_cols = []
+            for cn in col_names:
+                cnt = seen_c.get(cn, 0) + 1
+                seen_c[cn] = cnt
+                unique_cols.append(cn if cnt == 1 else f"{cn}_{cnt}")
+
+            cur.execute(f'DROP TABLE IF EXISTS "{safe_tbl}"')
+            col_defs = ", ".join(f'"{cn}" TEXT' for cn in unique_cols)
+            cur.execute(f'CREATE TABLE "{safe_tbl}" ({col_defs})')
+
+            placeholders = ", ".join("?" for _ in unique_cols)
+            ins_sql = f'INSERT INTO "{safe_tbl}" VALUES ({placeholders})'
+            batch = []
+            total_t = 0
+            for row in r.iter_rows(tid):
+                vals = []
+                for orig_cn in col_names:
+                    v = row.get(orig_cn)
+                    if v is None:
+                        vals.append(None)
+                    elif isinstance(v, bytes):
+                        vals.append(v.hex())
+                    elif isinstance(v, bool):
+                        vals.append("1" if v else "0")
+                    else:
+                        vals.append(str(v))
+                batch.append(tuple(vals))
+                if len(batch) >= 5000:
+                    cur.executemany(ins_sql, batch)
+                    total_t += len(batch)
+                    batch.clear()
+            if batch:
+                cur.executemany(ins_sql, batch)
+                total_t += len(batch)
+            if total_t > 0:
+                legacy_counts[tname] = total_t
+            else:
+                cur.execute(f'DROP TABLE IF EXISTS "{safe_tbl}"')
+
+        cur.execute(
+            "INSERT INTO audit_logs (username, company_id, action, details, created_at) VALUES (?, ?, ?, ?, ?)",
+            (
+                "SYSTEM",
+                None,
+                "CLONE_ALL_LEGACY_TABLES",
+                f"Cloned {len(legacy_counts)} additional legacy tables ({sum(legacy_counts.values())} total rows) from {os.path.basename(mdb_path)}.",
                 datetime.datetime.now(datetime.timezone.utc).isoformat(),
             ),
         )
@@ -453,7 +696,13 @@ def main():
         cur.execute("PRAGMA foreign_keys = ON")
         conn.close()
 
-    print(f"SUCCESS: Imported {len(companies)} companies, {len(employees)} employees, {len(master_rows)} master items, {len(pay_codes)} pay codes, {len(increments)} increments into {sqlite_path}")
+    print(
+        f"SUCCESS: Imported {len(companies)} companies, {len(employees)} employees, {len(hist_payslips)} historical payslips, "
+        f"{len(nopay_rows)} no-pay rows, {len(hist_epf)} EPF/ETF ledgers, {len(hist_tax)} tax ledgers"
+    )
+    print(f"AND cloned {len(legacy_counts)} remaining legacy tables ({sum(legacy_counts.values())} rows):")
+    for k, v in sorted(legacy_counts.items(), key=lambda x: -x[1])[:20]:
+        print(f"  legacy_{k}: {v} rows")
 
 
 if __name__ == "__main__":

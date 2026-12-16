@@ -46,6 +46,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     increments,
     overtime,
     calcEmployeePay,
+    loadPeriodHistory,
     period,
     favourites,
     toggleFavourite,
@@ -70,7 +71,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
           ? { text: "The payslip layout is not configured for this company yet.", cta: "Open payslip order", href: "/setup/payslip-order" }
           : null;
 
-  function generate() {
+  async function generate() {
     if (report.requiresEmployee && draft.employeeId === "all") {
       setError("Choose an employee first. This report is for one person.");
       setApplied(null);
@@ -78,6 +79,8 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     }
     setError("");
     setPage(0);
+    const pk = `${year}-${String(month + 1).padStart(2, "0")}`;
+    await loadPeriodHistory(company.id, pk);
     setApplied({ f: { ...draft }, label: `${months[month]} ${year}` });
   }
 
@@ -159,7 +162,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
                   ))}
                 </SelectField>
                 <SelectField label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-                  {[2024, 2025, 2026, 2027].map((y) => (
+                  {Array.from({ length: 26 }, (_, i) => 2027 - i).map((y) => (
                     <option key={y}>{y}</option>
                   ))}
                 </SelectField>

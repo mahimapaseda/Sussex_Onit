@@ -1,4 +1,4 @@
-﻿# Sussex_Onit - ONIT PMS (ReadyPay) payroll system
+# Sussex_Onit - ONIT PMS (ReadyPay) payroll system
 
 Compiled **Visual Basic 6** payroll application (ONIT PMS, built on ReadyPay, vendor: Onit Technologies) used by the
 Sussex / Ceylinco educational group in Sri Lanka (EPF, ETF, PAYE, bank transfers, payslips, Crystal Reports 8 reports).
@@ -21,7 +21,7 @@ The repository holds the **binaries and data only - there is no VB6 source code*
 | `tools/` | Helper scripts: register controls, launch, choose database. |
 | `archive/` | Old exe builds, old/duplicate reports, VSS `.topi` leftovers, scratch files. Not needed to run the app. |
 | `docs/ANALYSIS.md` | Findings from the analysis of the files. |
-| `webui/` | Clickable **UI redesign prototype** (Next.js, demo data only, not connected to the database). See `webui/README.md`. |
+| `webui/` | Self-owned replacement: **Next.js 16 + SQLite** payroll web app (statutory engine, postings, process, month end, 40 reports, exports) with a `.mdb` -> SQLite migration script (`webui/scripts/migrate_mdb.py`). See `webui/README.md`. |
 
 ## Database (`DB/`)
 
