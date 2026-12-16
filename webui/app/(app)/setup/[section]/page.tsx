@@ -192,16 +192,16 @@ function CompanyForm() {
       <form onSubmit={submit} noValidate className="space-y-4">
         <TextField label="Company name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={err.name} />
         <TextField label="Address" required value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} error={err.address} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label="EPF registration no." required value={f.epfNo} onChange={(e) => setF({ ...f, epfNo: e.target.value })} error={err.epfNo} />
           <TextField label="ETF registration no." required value={f.etfNo} onChange={(e) => setF({ ...f, etfNo: e.target.value })} error={err.etfNo} />
         </div>
-        <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 border-t border-line pt-4 sm:grid-cols-3">
           <TextField label="Originating bank code (SLIPS)" value={f.bankCode} onChange={(e) => setF({ ...f, bankCode: e.target.value })} />
           <TextField label="Branch code" value={f.branchCode} onChange={(e) => setF({ ...f, branchCode: e.target.value })} />
           <TextField label="Company bank account no." value={f.accountNo} onChange={(e) => setF({ ...f, accountNo: e.target.value })} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label="Bank letter signatory" value={f.signatoryName} onChange={(e) => setF({ ...f, signatoryName: e.target.value })} />
           <TextField label="Signatory designation" value={f.signatoryDesignation} onChange={(e) => setF({ ...f, signatoryDesignation: e.target.value })} />
         </div>
@@ -279,18 +279,18 @@ function StatutoryConfigEditor() {
 
       <Card className="p-6">
         <form onSubmit={save} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextField label="Regime name" required value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
             <TextField label="Effective from (YYYY-MM-DD)" type="date" required value={draft.effectiveFrom} onChange={(e) => setDraft({ ...draft, effectiveFrom: e.target.value })} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <TextField label="EPF employee (%)" type="number" step="0.1" value={draft.epfEmployeeRate} onChange={(e) => setDraft({ ...draft, epfEmployeeRate: Number(e.target.value) })} />
             <TextField label="EPF employer (%)" type="number" step="0.1" value={draft.epfEmployerRate} onChange={(e) => setDraft({ ...draft, epfEmployerRate: Number(e.target.value) })} />
             <TextField label="ETF employer (%)" type="number" step="0.1" value={draft.etfEmployerRate} onChange={(e) => setDraft({ ...draft, etfEmployerRate: Number(e.target.value) })} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <TextField label="Monthly tax-free relief (Rs.)" type="number" value={draft.monthlyTaxRelief} onChange={(e) => setDraft({ ...draft, monthlyTaxRelief: Number(e.target.value) })} />
             <TextField label="Secondary employment rate (%)" type="number" step="0.5" value={draft.secondaryFlatTaxRate} onChange={(e) => setDraft({ ...draft, secondaryFlatTaxRate: Number(e.target.value) })} />
             <TextField label="Stamp duty (Rs.)" type="number" value={draft.stampDutyAmount} onChange={(e) => setDraft({ ...draft, stampDutyAmount: Number(e.target.value) })} />
@@ -447,7 +447,7 @@ function UserManagement() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="h-fit p-5">
           <h2 className="mb-4 text-base font-semibold">Add user account</h2>
           <form onSubmit={add} noValidate className="space-y-4">

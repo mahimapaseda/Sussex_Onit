@@ -10,13 +10,13 @@ export function PeriodPicker() {
   const { period, setPeriod } = useStore();
   const years = Array.from({ length: 8 }, (_, i) => 2022 + i);
   return (
-    <div className="flex items-center gap-2" role="group" aria-label="Payroll period">
+    <div className="flex w-full items-center gap-2 sm:w-auto" role="group" aria-label="Payroll period">
       <CalendarDays aria-hidden className="hidden size-4 text-muted sm:block" />
       <BareSelect
         aria-label="Month"
         value={period.month}
         onChange={(e) => setPeriod({ ...period, month: Number(e.target.value) })}
-        className="h-10 w-32"
+        className="h-10 min-w-0 flex-1 sm:w-32 sm:flex-none"
       >
         {months.map((m, i) => (
           <option key={m} value={i}>
@@ -28,7 +28,7 @@ export function PeriodPicker() {
         aria-label="Year"
         value={period.year}
         onChange={(e) => setPeriod({ ...period, year: Number(e.target.value) })}
-        className="h-10 w-24"
+        className="h-10 w-28 sm:w-24"
       >
         {years.map((y) => (
           <option key={y} value={y}>

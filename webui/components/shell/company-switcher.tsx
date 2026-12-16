@@ -45,7 +45,7 @@ export function CompanySwitcher() {
           setActive(0);
           setOpen((o) => !o);
         }}
-        className="flex h-10 max-w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm hover:bg-surface-2"
+        className="flex h-10 w-full max-w-full items-center gap-2 sm:w-auto rounded-lg border border-line bg-surface px-3 text-sm hover:bg-surface-2"
       >
         <Building2 aria-hidden className="size-4 shrink-0 text-muted" />
         <span className="sr-only">Company:</span>

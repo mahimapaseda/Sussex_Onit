@@ -160,7 +160,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section aria-label="Key figures" className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Key figures" className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: "Active employees", value: String(active.length), sub: `${companyEmployees.length - active.length} resigned` },
           { label: "Gross pay", value: money(gross), sub: periodLabel },
@@ -175,7 +175,7 @@ export default function DashboardPage() {
         ))}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader title={`Payroll checklist - ${periodLabel}`} description="Work through the steps in order. Steps that change data ask for confirmation." />

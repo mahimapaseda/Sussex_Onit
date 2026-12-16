@@ -69,7 +69,7 @@ function EarningsTab({ locked }: { locked: boolean }) {
   return (
     <div className="space-y-4">
       <Card className="p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField label="Transaction code" value={code} onChange={(e) => setCode(e.target.value)}>
             {codes.map((x) => (
               <option key={x.id} value={x.code}>
@@ -146,7 +146,7 @@ function EarningsGrid({ code, label, type, locked }: { code: string; label: stri
           </Button>
         }
       />
-      <div className="grid gap-3 border-b border-line bg-surface-2 px-5 py-3 text-sm sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 border-b border-line bg-surface-2 px-5 py-3 text-sm sm:grid-cols-3">
         <div>
           <label htmlFor="batch" className="mb-1 block text-muted">
             Batch total (optional control total)
@@ -313,7 +313,7 @@ function NoPayTab({ locked }: { locked: boolean }) {
   ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="h-fit p-5">
         <h2 className="mb-4 text-base font-semibold">Add no-pay days</h2>
         <form onSubmit={submit} noValidate className="space-y-4">
@@ -396,7 +396,7 @@ function LoansTab({ locked }: { locked: boolean }) {
   ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="h-fit p-5">
         <h2 className="mb-4 text-base font-semibold">New loan</h2>
         <form onSubmit={submit} noValidate className="space-y-4">
@@ -459,7 +459,7 @@ function IncrementsTab({ locked }: { locked: boolean }) {
   ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="h-fit p-5">
         <h2 className="mb-4 text-base font-semibold">New increment</h2>
         <form onSubmit={submit} noValidate className="space-y-4">

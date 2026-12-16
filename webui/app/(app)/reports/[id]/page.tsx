@@ -135,7 +135,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="order-2 min-w-0 lg:order-1">
           <Preview report={report} out={out} applied={applied} count={count} missing={missing} page={page} setPage={setPage} companyId={company.id} periodKey={selectedPeriodKey} companyName={company.name} noEmployees={companyEmployees.length === 0} onReset={() => { setDraft(defaultFilters); setApplied(null); }} onPrint={() => window.print()} onExport={exportExcel} hasError={!!error} />
         </div>
@@ -339,7 +339,7 @@ function Preview({
       </div>
 
       {out.slips && (
-        <div className="grid gap-4 p-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           {out.slips.slice(page * 4, page * 4 + 4).map(({ emp, pay }) => (
             <article key={emp.id} className="rounded-lg border border-line p-4 text-sm" aria-label={`Payslip for ${emp.name}`}>
               <header className="mb-3 border-b border-line pb-2">

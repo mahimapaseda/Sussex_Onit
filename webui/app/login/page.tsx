@@ -49,7 +49,7 @@ export default function LoginPage() {
     "h-12 w-full rounded-lg border bg-surface pl-11 pr-3 text-base text-fg placeholder:text-muted/70 outline-none transition-shadow focus:border-brand focus:ring-4 focus:ring-brand/15";
 
   return (
-    <main className="grid min-h-screen bg-surface lg:grid-cols-[1.05fr_1fr]">
+    <main className="grid grid-cols-1 min-h-screen bg-surface lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <section
         aria-hidden

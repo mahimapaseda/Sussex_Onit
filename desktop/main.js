@@ -116,6 +116,8 @@ async function main() {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
     width: 1366,
+    minWidth: 360,
+    minHeight: 480,
     height: 860,
     show: false,
     title: "Sussex PMS",

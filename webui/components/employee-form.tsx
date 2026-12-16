@@ -171,7 +171,7 @@ export function EmployeeForm({ initial }: { initial?: Employee }) {
       >
         <Card className="p-5 sm:p-6">
           <h2 className="mb-4 text-lg font-semibold">{steps[step].label}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {step === 0 && (
               <>
                 <TextField label="Full name" required value={data.name} onChange={(e) => set("name", e.target.value)} error={errors.name} autoComplete="off" wrapperClassName="sm:col-span-2" />
@@ -268,7 +268,7 @@ export function EmployeeForm({ initial }: { initial?: Employee }) {
                 </SelectField>
                 <div className="rounded-lg border border-line p-4 text-sm sm:col-span-2">
                   <p className="mb-3 font-medium">Review</p>
-                  <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                  <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
                     {[
                       ["Name", data.name || "-"],
                       ["NIC", data.nic || "-"],

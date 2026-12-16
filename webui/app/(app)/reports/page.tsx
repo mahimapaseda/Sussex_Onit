@@ -53,7 +53,7 @@ export default function ReportsHubPage() {
               <h2 id={`g-${g}`} className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
                 {g} <span className="font-normal normal-case">({list.length})</span>
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((r) => {
                   const fav = favourites.includes(r.id);
                   return (

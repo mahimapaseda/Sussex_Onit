@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
+      <header className="no-print z-30 border-b border-line bg-surface md:sticky md:top-0">
         {/* row 1: menu bar */}
         <div className="flex items-center gap-2 border-b border-line px-2 py-1 sm:px-3">
           <Button variant="ghost" className="px-2.5 lg:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
@@ -196,12 +196,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* row 2: company and month, as in the old window */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-4">
-          <span className="text-sm font-bold text-brand" aria-hidden>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 sm:px-4 sm:py-2">
+          <span className="hidden text-sm font-bold text-brand sm:inline" aria-hidden>
             Company
           </span>
-          <CompanySwitcher />
-          <span className="ml-2 text-sm font-bold text-brand" aria-hidden>
+          <div className="min-w-0 basis-full sm:basis-auto">
+            <CompanySwitcher />
+          </div>
+          <span className="hidden text-sm font-bold text-brand sm:ml-2 sm:inline" aria-hidden>
             Month &amp; Year
           </span>
           <PeriodPicker />
