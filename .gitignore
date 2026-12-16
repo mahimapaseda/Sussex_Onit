@@ -18,3 +18,4 @@ __pycache__/
 
 # Installer build output
 installer/output/
+installer-web/output/

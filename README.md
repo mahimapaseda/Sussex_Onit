@@ -41,6 +41,12 @@ all support controls, registers the 32-bit ActiveX controls, installs the full m
 real data) and creates Desktop / Start Menu shortcuts that start the app already configured. An existing `Readypay.mdb` in the
 install folder is never overwritten and is kept on uninstall. Rebuild with Inno Setup: `ISCC installer\ONITPMS.iss`.
 
+### Web UI one-file installer
+
+`ONITPMS-Web-Setup-1.4.0.exe` installs the new web app (bundled Node 22 + production build) to `C:\ONIT-Web` together with the full
+migrated `payroll.db` (all 50 companies, 159,862 historical payslips, all legacy tables). The shortcut starts it on
+http://localhost:3000 (this PC only). Existing `data\payroll.db` is never overwritten. Build script: `installer-web\ONITWeb.iss`.
+
 ## Running it on Windows 10/11 (manual)
 
 The app is **32-bit**, so it needs the 32-bit ActiveX controls registered.

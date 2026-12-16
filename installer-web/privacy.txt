@@ -1,0 +1,5 @@
+PRIVATE PAYROLL SOFTWARE AND DATA
+
+This package contains real employee, salary and bank data for companies 001-050 (migrated from Readypay.mdb).
+Install only on authorised computers. An existing data\payroll.db is never overwritten and is kept when you uninstall.
+The app listens on this computer only (http://localhost:3000). Keep this window open while you use it; close it to stop.
