@@ -9,3 +9,8 @@ desktop.ini
 
 # Old database backups that are too large for GitHub; kept on the local PC only
 archive/local-only/
+
+# Working database copy created by tools\Use-Database.bat (the source copies live in DB\)
+ONIT1/Readypay.mdb
+ONIT1/Readypay.mdb.bak
+tools/register.log
