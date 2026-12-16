@@ -22,7 +22,7 @@ for %%F in (
   pvFntSel.ocx PVDayView8.ocx pvtreex.ocx pvTime.ocx pvdtb80.ocx pvdt80.ocx pvText.ocx
   PVCalendar.ocx pvCurr.ocx pvxplore8.ocx pvbutton.ocx pvMask.ocx pvDateEdit.ocx
   pvprgbar.ocx pvNum.ocx PVCombo.ocx PVOutlookBar.ocx PVList.ocx PVTaskPad.ocx
-  Crystl32.OCX crviewer.dll craxdrt.dll craxddt.dll
+  Crystl32.OCX crviewer.dll craxdrt.dll craxddt.dll cpeaut32.dll
   MSDATGRD.OCX MSSTDFMT.DLL
 ) do (
   "%RS%" /s "%SUP%\%%F"
