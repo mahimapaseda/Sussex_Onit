@@ -1,2 +1,31 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Large Access databases are stored with Git LFS (GitHub blocks files > 100 MB)
+*.mdb filter=lfs diff=lfs merge=lfs -text
+
+# Binary files: never touch line endings
+*.exe binary
+*.dll binary
+*.ocx binary
+*.oca binary
+*.tlb binary
+*.olb binary
+*.rpt binary
+*.RPT binary
+*.jpg binary
+*.psd binary
+*.HLP binary
+*.dot binary
+*.topi binary
+*.ldb binary
+
+# Windows batch files need CRLF
+*.bat text eol=crlf
+*.BAT text eol=crlf
+
+# Printer / bank transfer text files must stay byte-for-byte as the app wrote them
+ONIT1/Bats/*.txt -text
+ONIT1/DiskettTransfer/** -text
+ONIT1/ReadyPay.TXT -text
+archive/** -text
