@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "ONIT PMS (UI prototype)",
@@ -16,18 +12,17 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Sets the theme class before first paint to avoid a light/dark flash.
+// Light is the default. Sets the theme class before first paint to avoid a flash.
 const themeScript = `
 (function(){try{
-  var t=localStorage.getItem('onit-theme')||'system';
-  var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.classList.toggle('dark',d);
+  var t=localStorage.getItem('onit-theme')||'light';
+  document.documentElement.classList.toggle('dark',t==='dark');
 }catch(e){}})();
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

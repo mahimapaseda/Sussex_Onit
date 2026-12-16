@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
       {navGroups.map((g) => (
         <div key={g.label}>
-          <p className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted">{g.label}</p>
+          <p className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-side-muted">{g.label}</p>
           <ul className="space-y-0.5">
             {g.items.map((it) => {
               const active = isActive(it.href, path);
@@ -77,8 +77,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                     href={it.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      active ? "bg-brand-soft text-brand-soft-fg" : "text-fg hover:bg-surface-2",
+                      "flex items-center gap-3 rounded px-3 py-2 text-sm font-medium transition-colors",
+                      active ? "bg-side-active text-white" : "text-side-fg hover:bg-white/10",
                     )}
                   >
                     <it.icon aria-hidden className="size-4.5 shrink-0" />
@@ -94,13 +94,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const brand = (
-    <div className="flex h-16 items-center gap-3 border-b border-line px-5">
-      <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-brand text-sm font-bold text-brand-fg">
+    <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+      <span aria-hidden className="flex size-9 items-center justify-center rounded bg-white text-sm font-bold text-[#0f6b5c]">
         ON
       </span>
       <div className="leading-tight">
-        <p className="text-sm font-semibold">ONIT PMS</p>
-        <p className="text-xs text-muted">Payroll</p>
+        <p className="text-sm font-semibold text-side-fg">ONIT PMS</p>
+        <p className="text-xs text-side-muted">Payroll</p>
       </div>
     </div>
   );
@@ -112,20 +112,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-side lg:flex">
         {brand}
         {nav}
-        <div className="border-t border-line p-3 text-xs text-muted">Prototype - demo data only</div>
+        <div className="border-t border-white/10 p-3 text-xs text-side-muted">Prototype - demo data only</div>
       </aside>
 
       {/* mobile drawer */}
       {drawer && (
         <div className="no-print fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} aria-hidden />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl" aria-label="Navigation drawer">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-side shadow-xl" aria-label="Navigation drawer">
             <div className="flex items-center justify-between pr-2">
               {brand}
-              <Button variant="ghost" onClick={() => setDrawer(false)} aria-label="Close menu" className="px-2.5">
+              <Button variant="ghost" onClick={() => setDrawer(false)} aria-label="Close menu" className="px-2.5 text-side-fg hover:bg-white/10">
                 <X aria-hidden className="size-5" />
               </Button>
             </div>
@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-surface/95 px-3 py-2.5 backdrop-blur sm:px-6">
+        <header className="no-print sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2.5 sm:px-6">
           <Button variant="ghost" className="px-2.5 lg:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
             <Menu aria-hidden className="size-5" />
           </Button>

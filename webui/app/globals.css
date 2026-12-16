@@ -4,50 +4,71 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. Colours are defined as CSS variables so light and dark themes
- * share one set of utility classes (bg-surface, text-muted, border-line ...).
- * All text/background pairs meet WCAG AA (4.5:1) in both themes.
+ * Design tokens. Colours are CSS variables so the light and dark themes share
+ * one set of utility classes (bg-surface, text-muted, border-line ...).
+ * Text/background pairs meet WCAG AA (4.5:1) in both themes.
+ * Light is the default theme.
  */
 :root {
-  --bg: #f4f6f9;
+  --bg: #eceff1;
   --surface: #ffffff;
-  --surface-2: #eef1f6;
-  --line: #d5dbe5;
-  --fg: #111827;
-  --muted: #4b5563;
-  --brand: #1d4ed8;
+  --surface-2: #f1f3f4;
+  --line: #c9d0d6;
+  --fg: #1c2429;
+  --muted: #4d5a63;
+  --brand: #0f6b5c;
   --brand-fg: #ffffff;
-  --brand-soft: #e3ebff;
-  --brand-soft-fg: #1e3a8a;
-  --ok: #047857;
-  --ok-soft: #d9f5e8;
-  --warn: #92400e;
-  --warn-soft: #fdecc8;
-  --danger: #b91c1c;
-  --danger-soft: #fde2e2;
-  --ring: #2563eb;
+  --brand-soft: #d9ede7;
+  --brand-soft-fg: #0b4a40;
+  --ok: #1b6e3a;
+  --ok-soft: #dcf0e1;
+  --warn: #8a4b08;
+  --warn-soft: #fbebc8;
+  --danger: #b3261e;
+  --danger-soft: #fbe3e1;
+  --ring: #0f6b5c;
+  --side: #22303c;
+  --side-fg: #e6ebf0;
+  --side-muted: #a4b3c0;
+  --side-active: #0f6b5c;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b1220;
-  --surface: #121a2b;
-  --surface-2: #1a2438;
-  --line: #2b3852;
-  --fg: #e8edf6;
-  --muted: #a3b0c7;
-  --brand: #6f9bff;
-  --brand-fg: #0b1220;
-  --brand-soft: #1b2a4d;
-  --brand-soft-fg: #bcd0ff;
-  --ok: #4ade80;
-  --ok-soft: #12301f;
-  --warn: #fbbf24;
-  --warn-soft: #3a2a0a;
-  --danger: #f87171;
-  --danger-soft: #3b1515;
-  --ring: #8fb0ff;
+  --bg: #14181b;
+  --surface: #1d2327;
+  --surface-2: #262d32;
+  --line: #394248;
+  --fg: #e7ebee;
+  --muted: #a5b0b8;
+  --brand: #4cc2a6;
+  --brand-fg: #0a1a16;
+  --brand-soft: #173a33;
+  --brand-soft-fg: #b4eadb;
+  --ok: #5fd08a;
+  --ok-soft: #153322;
+  --warn: #f0b84a;
+  --warn-soft: #3a2b0c;
+  --danger: #f2877f;
+  --danger-soft: #3d1a17;
+  --ring: #4cc2a6;
+  --side: #101417;
+  --side-fg: #e7ebee;
+  --side-muted: #98a5ae;
+  --side-active: #1f5c50;
   color-scheme: dark;
+}
+
+/* Plain, business-app look: small radii, no soft shadows. */
+@theme {
+  --radius-md: 0.2rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.3rem;
+  --radius-2xl: 0.4rem;
+  --shadow-sm: 0 0 #0000;
+  --shadow-lg: 0 1px 4px rgb(0 0 0 / 0.18);
+  --shadow-xl: 0 1px 4px rgb(0 0 0 / 0.18);
+  --shadow-2xl: 0 2px 8px rgb(0 0 0 / 0.25);
 }
 
 @theme inline {
@@ -68,8 +89,12 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-side: var(--side);
+  --color-side-fg: var(--side-fg);
+  --color-side-muted: var(--side-muted);
+  --color-side-active: var(--side-active);
+  --font-sans: "Segoe UI", Tahoma, Arial, system-ui, sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
 }
 
 html {
