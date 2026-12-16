@@ -34,7 +34,15 @@ If you get the client's live `Readypay.mdb`, replace `DB/Readypay.mdb` with it.
 
 The file is a Jet 4 `.mdb` protected with a database password that the application supplies itself. The app expects a file
 called exactly `Readypay.mdb`: `tools\Use-Database.bat` copies the master into `ONIT1\Readypay.mdb` (git-ignored, never commit it).
-## One-file installer (recommended)
+## Sussex PMS desktop app (Electron) - current version
+
+`desktop/` wraps the new web app (`webui/`) in an Electron shell and builds a single Windows installer,
+**`Sussex-PMS-Setup-<version>.exe`**: one click, no admin rights, installs per user, Desktop + Start Menu shortcut.
+It bundles the production server and the full migrated database (all 50 companies, 159,862 historical payslips); the first start
+copies it to `%APPDATA%\Sussex PMS\data\payroll.db` (never overwritten, kept on uninstall).
+Build: `cd desktop && npm install && npm run dist` (builds `webui`, snapshots `webui/data/payroll.db`, packs the installer into `desktop/dist`).
+
+## Legacy VB6 installer (old software, no longer released)
 
 Download **`Sussex-PMS-Setup-1.5.0.exe`** from the GitHub release and run it as administrator. It installs the app to `C:\ONIT1` with
 all support controls, registers the 32-bit ActiveX controls, installs the full master database (`Readypay.mdb`, all 50 companies,

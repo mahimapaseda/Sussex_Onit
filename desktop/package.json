@@ -1,0 +1,64 @@
+{
+  "name": "sussex-pms",
+  "productName": "Sussex PMS",
+  "version": "2.0.0",
+  "description": "Sussex PMS - payroll management system (Electron desktop app)",
+  "author": "Sussex Group",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare:data": "node prepare.mjs",
+    "start": "electron .",
+    "dist": "node prepare.mjs && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.sussex.pms",
+    "productName": "Sussex PMS",
+    "artifactName": "Sussex-PMS-Setup-${version}.exe",
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build-resources/server",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "build-resources/seed",
+        "to": "seed"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "createDesktopShortcut": true,
+      "shortcutName": "Sussex PMS",
+      "oneClick": true,
+      "perMachine": false,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  }
+}

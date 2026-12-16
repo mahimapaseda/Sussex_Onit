@@ -1,0 +1,45 @@
+// Stages everything the Electron installer needs into build-resources/:
+//   server/  - Next.js standalone production build (runs on Electron's own Node, which has node:sqlite)
+//   seed/payroll.db - snapshot of the full migrated payroll database (first run copies it to the user's data folder)
+// Usage: node prepare.mjs   (env PAYROLL_SRC_DB overrides the source database; SKIP_BUILD=1 skips `next build`)
+import { cpSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { execSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const web = path.resolve(here, "..", "webui");
+const out = path.join(here, "build-resources");
+
+if (!process.env.SKIP_BUILD) {
+  console.log("Building web app...");
+  execSync("npm run build", { cwd: web, stdio: "inherit" });
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(path.join(out, "seed"), { recursive: true });
+
+const standalone = path.join(web, ".next", "standalone");
+if (!existsSync(path.join(standalone, "server.js"))) throw new Error("Missing standalone build: " + standalone);
+// electron-builder drops folders named node_modules from extraResources, so ship it as node_modules_; main.js renames it back on first start.
+const topNm = path.join(standalone, "node_modules");
+cpSync(standalone, path.join(out, "server"), { recursive: true, filter: (s) => s !== topNm });
+cpSync(topNm, path.join(out, "server", "node_modules_"), { recursive: true });
+mkdirSync(path.join(out, "server", ".next"), { recursive: true });
+cpSync(path.join(web, ".next", "static"), path.join(out, "server", ".next", "static"), { recursive: true });
+if (existsSync(path.join(web, "public"))) cpSync(path.join(web, "public"), path.join(out, "server", "public"), { recursive: true });
+rmSync(path.join(out, "server", "data"), { recursive: true, force: true });
+const src = process.env.PAYROLL_SRC_DB || path.join(web, "data", "payroll.db");
+const dst = path.join(out, "seed", "payroll.db");
+console.log("Snapshotting database", src);
+const db = new DatabaseSync(src);
+db.exec(`VACUUM INTO '${dst.replace(/\\/g, "/")}'`);
+db.close();
+const snap = new DatabaseSync(dst);
+snap.exec("DELETE FROM sessions");
+const ic = snap.prepare("PRAGMA integrity_check").get();
+if (ic.integrity_check !== "ok") throw new Error("Integrity check failed");
+snap.exec("VACUUM");
+snap.close();
+console.log("Seed database ready:", (statSync(dst).size / 1048576).toFixed(1), "MB");
