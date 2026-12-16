@@ -1,0 +1,1 @@
+TYPE E:\ONITIT\ONIT\Bats\Bimal.TXT > PRN

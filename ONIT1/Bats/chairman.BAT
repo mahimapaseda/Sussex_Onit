@@ -1,0 +1,1 @@
+TYPE D:\ONITIT\ONITPAY\ONIT1\Bats\chairman.TXT > PRN

@@ -1,0 +1,171 @@
+[Bootstrap]
+SetupTitle=Install
+SetupText=Copying Files, please stand by.
+CabFile=ReadyStaff.CAB
+Spawn=Setup1.exe
+Uninstal=st6unst.exe
+TmpDir=msftqws.pdw
+Cabs=1
+
+[Bootstrap Files]
+File1=@VB6STKIT.DLL,$(WinSysPathSysFile),,,6/18/98 12:00:00 AM,102912,6.0.81.69
+File2=@MSVCRT40.DLL,$(WinSysPathSysFile),,,5/31/98 12:00:00 AM,326656,4.21.0.0
+File3=@olepro32.dll,$(WinSysPathSysFile),$(DLLSelfRegister),,12/15/04 1:01:51 AM,83456,5.1.2600.2580
+File4=@COMCAT.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,5/31/98 12:00:00 AM,22288,4.71.1460.1
+File5=@stdole2.tlb,$(WinSysPathSysFile),$(TLBRegister),,12/14/04 6:22:00 AM,16896,5.1.2600.2580
+File6=@asycfilt.dll,$(WinSysPathSysFile),,,12/15/04 1:01:51 AM,65024,5.1.2600.2580
+File7=@oleaut32.dll,$(WinSysPathSysFile),$(DLLSelfRegister),,12/15/04 1:01:51 AM,549376,5.1.2600.2580
+File8=@msvbvm60.dll,$(WinSysPathSysFile),$(DLLSelfRegister),,8/4/04 6:56:44 AM,1392671,6.0.96.90
+
+[IconGroups]
+Group0=ReadyPay Payroll System
+PrivateGroup0=False
+Parent0=$(Programs)
+
+[ReadyPay Payroll System]
+Icon1="ReadyPay.exe"
+Title1=ReadyPay Payroll System
+StartIn1=$(AppPath)
+
+[Setup]
+Title=Setting Up ReadyPay Payroll System
+DefaultDir=$(ProgramFiles)\ReadyStaff
+AppExe=ReadyStaff.exe
+AppToUninstall=ReadyStaff.exe
+
+[Setup1 Files]
+File1=@MDAC_TYP.EXE,$(AppPath),,,6/26/98 12:00:00 AM,8124720,4.71.1015.0
+File2=@MFC40.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,4/24/98 12:00:00 AM,921872,4.1.0.6038
+File3=@THREED32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),7/26/95 12:30:00 AM,200704,1.0.41.0
+File4=@MenuHeader.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),9/9/02 4:06:08 PM,45056,1.0.0.2
+File5=@Header.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),9/24/02 11:52:58 AM,32768,1.0.0.4
+File6=@MSSTDFMT.DLL,$(WinSysPath),$(DLLSelfRegister),$(Shared),5/23/00 10:45:58 PM,118784,6.0.84.50
+File7=@MSDATGRD.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/24/98 12:00:00 AM,260920,6.0.81.69
+File8=@msvcrt.dll,$(WinSysPathSysFile),,,8/4/04 6:56:44 AM,343040,7.0.2600.2180
+File9=@mfc42.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),8/4/04 6:56:44 AM,1028096,6.2.4131.0
+File10=@pvFntSel.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:07:20 AM,82816,8.0.0.0
+File11=@PVDayView8.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:07:08 AM,304008,8.0.2.0
+File12=@pvtreex.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/13/00 3:23:34 PM,291680,8.0.2.0
+File13=@MSMASK32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/24/98 12:00:00 AM,166200,6.0.81.69
+File14=@pvTime.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:56 AM,111480,8.0.2.0
+File15=@pvdtb80.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/12/00 12:21:00 PM,652128,8.0.2.0
+File16=@pvdt80.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/12/00 10:31:56 AM,684896,8.0.2.0
+File17=@pvText.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:07:32 AM,58224,8.0.0.0
+File18=@PVCalendar.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 11:06:56 PM,234376,8.0.2.0
+File19=@MSMAPI32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/24/98 12:00:00 AM,137000,6.0.81.69
+File20=@pvCurr.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:56 AM,127864,8.0.2.0
+File21=@pvxplore8.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/23/00 7:35:30 AM,455520,8.0.2.0
+File22=@pvbutton.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:07:08 AM,90992,8.0.0.0
+File23=@Comdlg32.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),5/6/99 11:30:00 PM,140288,6.0.84.18
+File24=@pvMask.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:56 AM,99192,8.0.2.0
+File25=@pvDateEdit.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:56 AM,115576,8.0.2.0
+File26=@RICHED32.DLL,$(WinSysPathSysFile),,,5/7/98 12:00:00 AM,174352,4.0.993.4
+File27=@RICHTX32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/24/98 12:00:00 AM,203576,6.0.81.69
+File28=@COMCTL32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/24/98 12:00:00 AM,609584,6.0.80.22
+File29=@pvprgbar.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:07:32 AM,70520,8.0.0.0
+File30=@pvNum.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:56 AM,131968,8.0.2.0
+File31=@TABCTL32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/24/98 12:00:00 AM,209192,6.0.81.69
+File32=@u252000.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,24576,8.0.0.0
+File33=@u2lsamp1.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,24576,8.0.0.1
+File34=@u2ldts.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,24576,8.0.0.0
+File35=@u2lcom.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,45056,8.0.0.0
+File36=@u2l2000.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,24576,8.0.0.0
+File37=@u25dts.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,24576,8.0.0.0
+File38=@u2fxls.dll,$(WinSysPath),,$(Shared),1/26/00 8:09:22 AM,208896,8.0.0.25
+File39=@u2fwordw.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,106496,8.0.100.4
+File40=@u2fwks.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,40960,8.0.0.4
+File41=@u2ftext.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,81920,8.0.0.1
+File42=@u2fsepv.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,36864,8.0.0.8
+File43=@u2frtf.dll,$(WinSysPath),,$(Shared),1/26/00 8:09:22 AM,122880,8.0.0.33
+File44=@u2frec.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,36864,8.0.0.0
+File45=@u2fodbc.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,49152,8.0.0.2
+File46=@u2fhtml.dll,$(WinSysPath),,$(Shared),1/6/00 7:45:14 AM,32768,8.0.0.13
+File47=@u2fcr.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,28672,8.0.0.1
+File48=@u2dapp.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,28672,8.0.0.0
+File49=@u2dvim.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,57344,8.0.0.0
+File50=@u2dpost.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,49152,8.0.0.0
+File51=@u2dnotes.dll,$(WinSysPath),,$(Shared),1/12/00 7:48:44 AM,53248,8.0.0.8
+File52=@u2dmapi.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,40960,8.0.0.0
+File53=@u2ddisk.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,28672,8.0.0.0
+File54=@p2soledb.dll,$(WinSysPath),,$(Shared),1/6/00 7:45:18 AM,196608,8.0.0.24
+File55=@p2ssyb10.dll,$(WinSysPath),,$(Shared),12/10/99 7:47:26 AM,155648,8.0.0.10
+File56=@p2ssql.dll,$(WinSysPath),,$(Shared),1/6/00 7:45:18 AM,163904,8.0.0.21
+File57=@p2sora7.dll,$(WinSysPath),,$(Shared),1/27/00 11:35:54 AM,167936,8.0.0.15
+File58=@p2sodbc.dll,$(WinSysPath),,$(Shared),1/27/00 11:35:54 AM,270336,8.0.0.84
+File59=@P2smon.dll,$(WinSysPath),,$(Shared),12/15/99 7:47:52 AM,147456,8.0.0.15
+File60=@p2sifmx.dll,$(WinSysPath),,$(Shared),12/10/99 7:47:22 AM,163840,8.0.0.16
+File61=@p2irdao.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,61440,8.0.0.5
+File62=@p2ctdao.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,53248,8.0.0.4
+File63=@p2bxbse.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,212992,8.0.0.0
+File64=@p2bdao.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,94208,8.0.0.4
+File65=@P2bbnd.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:26 AM,23040,8.0.0.1
+File66=@Crxlat32.dll,$(WinSysPath),,$(Shared),12/7/99 8:01:24 AM,24576,8.0.0.0
+File67=@Crpaig80.dll,$(WinSysPath),,$(Shared),1/11/00 7:39:56 AM,618496,8.0.0.11
+File68=@Implode.dll,$(AppPath),,,12/7/99 8:01:22 AM,17920,0.0.0.0
+File69=@crpe32.dll,$(WinSysPath),,$(Shared),1/28/00 3:46:44 PM,5337088,8.0.0.371
+File70=@Crystl32.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),12/10/99 7:47:28 AM,847324,8.0.0.4
+File71=@MSCOMCTL.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),12/20/02 2:02:44 PM,1077336,6.1.95.45
+File72=@MSCOMCT2.OCX,$(WinSysPath),$(DLLSelfRegister),$(Shared),6/26/98 12:00:00 AM,644400,6.0.81.77
+File73=@MSWORD.OLB,$(WinSysPath),,$(Shared),7/14/03 10:51:14 PM,665144,11.0.5510.0
+File74=@msado26.tlb,$(WinSysPath),,$(Shared),8/4/04 4:21:46 AM,81920,2.81.1117.0
+File75=@crviewer.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),1/28/00 8:49:24 AM,509328,8.0.0.371
+File76=@craxdrt.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),1/28/00 3:46:48 PM,5550080,8.0.0.371
+File77=@craxddt.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),1/28/00 3:46:48 PM,8880128,8.0.0.371
+File78=@PVTaskPad.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:07:08 AM,488328,8.0.2.0
+File79=@VB5DB.DLL,$(WinSysPath),,$(Shared),6/18/98 12:00:00 AM,89360,6.0.81.69
+File80=@MSREPL35.DLL,$(WinSysPathSysFile),,,4/24/98 12:00:00 AM,407312,3.51.623.0
+File81=@MSRD2X35.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,4/24/98 12:00:00 AM,252176,3.51.623.0
+File82=@expsrv.dll,$(WinSysPathSysFile),,,8/4/04 6:56:44 AM,380957,6.0.72.9589
+File83=@vbajet32.dll,$(WinSysPathSysFile),,,8/4/04 6:56:48 AM,30749,6.0.1.9431
+File84=@MSJINT35.DLL,$(WinSysPathSysFile),,,4/24/98 12:00:00 AM,123664,3.51.623.0
+File85=@MSJTER35.DLL,$(WinSysPathSysFile),,,4/24/98 12:00:00 AM,24848,3.51.623.0
+File86=@MSJET35.DLL,$(WinSysPathSysFile),$(DLLSelfRegister),,4/24/98 12:00:00 AM,1045776,3.51.623.4
+File87=@DAO350.DLL,$(MSDAOPath),$(DLLSelfRegister),$(Shared),4/27/98 12:00:00 AM,570128,3.51.1608.0
+File88=@Dao2535.tlb,$(MSDAOPath),$(TLBRegister),$(Shared),12/2/96 11:57:48 AM,73184,0.0.0.0
+File89=@PVList.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:46 AM,516976,8.0.2.0
+File90=@sqldmo.dll,$(AppPath),,,8/6/00 1:51:14 AM,4194368,2000.80.194.0
+File91=@MSDERUN.DLL,$(CommonFiles)\designer,$(DLLSelfRegister),$(Shared),6/9/98 12:00:00 AM,137216,6.0.0.3005
+File92=@cpeaut32.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),1/11/00 7:40:00 AM,442368,8.0.0.5
+File93=@PVOutlookBar.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:46 AM,213880,8.0.2.0
+File94=@scrrun.dll,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/12/05 10:44:12 PM,151552,5.6.0.8825
+File95=@PVCombo.ocx,$(WinSysPath),$(DLLSelfRegister),$(Shared),10/10/00 10:06:46 AM,516984,8.0.2.0
+File96=@ReadyStaff.exe,$(AppPath),,,8/15/07 9:37:14 AM,10096640,1.0.0.105
+
+; The following lines may be deleted in order to obtain extra 
+; space for customizing this file on a full installation diskette.
+; 
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
