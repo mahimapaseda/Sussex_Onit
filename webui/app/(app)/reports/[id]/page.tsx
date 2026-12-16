@@ -1,0 +1,377 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/form";
+import { Card, EmptyState, PageHeader } from "@/components/ui/misc";
+import { useToast } from "@/components/ui/toast";
+import { months, reports } from "@/lib/demo-data";
+import { buildReport, reportRecordCount, type Filters, type ReportOutput } from "@/lib/report-builder";
+import { useStore } from "@/lib/store";
+import { cn, downloadCsv, money } from "@/lib/utils";
+import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, FileSearch, Printer, Settings2, Star } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+
+const defaultFilters: Filters = { employeeId: "all", department: "all", grouping: "none", sorting: "empNo" };
+
+export default function ReportPage() {
+  const { id } = useParams<{ id: string }>();
+  const report = reports.find((r) => r.id === id);
+  if (!report) {
+    return (
+      <EmptyState
+        title="Report not found"
+        description="This report does not exist."
+        action={
+          <Link href="/reports">
+            <Button variant="primary">Back to reports</Button>
+          </Link>
+        }
+      />
+    );
+  }
+  return <ReportView report={report} />;
+}
+
+function ReportView({ report }: { report: (typeof reports)[number] }) {
+  const store = useStore();
+  const { company, companyEmployees, departments, banks, nopay, loans, increments, period, favourites, toggleFavourite } = store;
+  const toast = useToast();
+
+  const [draft, setDraft] = useState<Filters>(defaultFilters);
+  const [month, setMonth] = useState(period.month);
+  const [year, setYear] = useState(period.year);
+  const [applied, setApplied] = useState<{ f: Filters; label: string } | null>(null);
+  const [error, setError] = useState("");
+  const [page, setPage] = useState(0);
+
+  const fav = favourites.includes(report.id);
+  const active = companyEmployees.filter((e) => e.status !== "Resigned");
+  const missing =
+    report.needs === "overtime" && !company.hasOvertimeCodes
+      ? { text: "Overtime codes are not set up for this company, so this report has nothing to show.", cta: "Set up overtime codes", href: "/setup/codes" }
+      : report.needs === "loans" && !company.hasLoanCodes
+        ? { text: "Loan codes are not set up for this company, so this report has nothing to show.", cta: "Set up loan codes", href: "/setup/codes" }
+        : report.needs === "payslip" && !company.payslipConfigured
+          ? { text: "The payslip layout is not configured for this company yet.", cta: "Open payslip order", href: "/setup/payslip-order" }
+          : null;
+
+  function generate() {
+    if (report.requiresEmployee && draft.employeeId === "all") {
+      setError("Choose an employee first. This report is for one person.");
+      setApplied(null);
+      return;
+    }
+    setError("");
+    setPage(0);
+    setApplied({ f: { ...draft }, label: `${months[month]} ${year}` });
+  }
+
+  const out: ReportOutput | null =
+    applied && !missing
+      ? buildReport({ report, company, periodLabel: applied.label, employees: companyEmployees, banks, nopay, loans, increments, filters: applied.f })
+      : null;
+  const count = out ? reportRecordCount(out) : 0;
+
+  function exportCsv() {
+    if (!out || !out.rows.length) return toast("Nothing to export for this layout. Use Print instead.", "error");
+    downloadCsv(`${report.id}-${year}-${String(month + 1).padStart(2, "0")}.csv`, [out.columns, ...out.rows.filter((r) => !r.header).map((r) => r.cells)]);
+    toast("CSV downloaded.");
+  }
+
+  return (
+    <>
+      <div className="no-print mb-2">
+        <Link href="/reports" className="inline-flex items-center gap-1 text-sm text-muted hover:text-brand">
+          <ArrowLeft aria-hidden className="size-4" /> All reports
+        </Link>
+      </div>
+      <PageHeader
+        title={report.name}
+        description={report.description}
+        actions={
+          <button
+            type="button"
+            aria-pressed={fav}
+            onClick={() => toggleFavourite(report.id)}
+            className="no-print inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm hover:bg-surface-2"
+          >
+            <Star aria-hidden className={cn("size-4", fav && "fill-current text-warn")} /> {fav ? "Favourite" : "Add to favourites"}
+          </button>
+        }
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="order-2 min-w-0 lg:order-1">
+          <Preview report={report} out={out} applied={applied} count={count} missing={missing} page={page} setPage={setPage} companyName={company.name} noEmployees={companyEmployees.length === 0} onReset={() => { setDraft(defaultFilters); setApplied(null); }} onPrint={() => window.print()} onExport={exportCsv} hasError={!!error} />
+        </div>
+
+        <aside aria-label="Report filters" className="no-print order-1 lg:order-2">
+          <Card className="p-5 lg:sticky lg:top-20">
+            <h2 className="mb-4 flex items-center gap-2 text-base font-semibold">
+              <Settings2 aria-hidden className="size-4" /> Filters
+            </h2>
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                generate();
+              }}
+              className="space-y-4"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <SelectField label="Month" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+                  {months.map((m, i) => (
+                    <option key={m} value={i}>
+                      {m}
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                  {[2024, 2025, 2026, 2027].map((y) => (
+                    <option key={y}>{y}</option>
+                  ))}
+                </SelectField>
+              </div>
+              <SelectField
+                label="Employee"
+                required={report.requiresEmployee}
+                value={draft.employeeId}
+                error={error || undefined}
+                hint={report.requiresEmployee ? undefined : "All employees by default."}
+                onChange={(e) => {
+                  setDraft({ ...draft, employeeId: e.target.value });
+                  setError("");
+                }}
+              >
+                <option value="all">{report.requiresEmployee ? "Choose an employee..." : "All employees"}</option>
+                {active.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.empNo} {e.name}
+                  </option>
+                ))}
+              </SelectField>
+              <SelectField label="Department" value={draft.department} onChange={(e) => setDraft({ ...draft, department: e.target.value })}>
+                <option value="all">All departments</option>
+                {departments.map((d) => (
+                  <option key={d.id}>{d.name}</option>
+                ))}
+              </SelectField>
+              <SelectField label="Group by" value={draft.grouping} onChange={(e) => setDraft({ ...draft, grouping: e.target.value as Filters["grouping"] })}>
+                <option value="none">No grouping</option>
+                <option value="department">Department</option>
+                <option value="grade">Grade</option>
+              </SelectField>
+              <SelectField label="Sort by" value={draft.sorting} onChange={(e) => setDraft({ ...draft, sorting: e.target.value as Filters["sorting"] })}>
+                <option value="empNo">Employee number</option>
+                <option value="name">Name</option>
+                <option value="net">Net pay (high to low)</option>
+              </SelectField>
+              <Button type="submit" variant="primary" className="w-full">
+                <FileSearch aria-hidden className="size-4" /> Preview report
+              </Button>
+              <button type="button" onClick={() => { setDraft(defaultFilters); setError(""); }} className="w-full text-center text-sm text-muted underline hover:text-brand">
+                Reset filters
+              </button>
+            </form>
+          </Card>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+const PAGE = 15;
+
+function Preview({
+  report,
+  out,
+  applied,
+  count,
+  missing,
+  page,
+  setPage,
+  companyName,
+  noEmployees,
+  onReset,
+  onPrint,
+  onExport,
+  hasError,
+}: {
+  report: (typeof reports)[number];
+  out: ReportOutput | null;
+  applied: { f: Filters; label: string } | null;
+  count: number;
+  missing: { text: string; cta: string; href: string } | null;
+  page: number;
+  setPage: (n: number) => void;
+  companyName: string;
+  noEmployees: boolean;
+  onReset: () => void;
+  onPrint: () => void;
+  onExport: () => void;
+  hasError: boolean;
+}) {
+  if (missing)
+    return (
+      <Card>
+        <EmptyState
+          icon={CircleAlert}
+          title="Set up needed before this report"
+          description={missing.text}
+          action={
+            <Link href={missing.href}>
+              <Button variant="primary">{missing.cta}</Button>
+            </Link>
+          }
+        />
+      </Card>
+    );
+  if (noEmployees)
+    return (
+      <Card>
+        <EmptyState icon={FileSearch} title="This company has no employees" description="Add employees first, then reports will have data." action={<Link href="/employees/new"><Button variant="primary">Add employee</Button></Link>} />
+      </Card>
+    );
+  if (!applied || !out)
+    return (
+      <Card>
+        <EmptyState
+          icon={FileSearch}
+          title={hasError ? "One filter needs your attention" : "Choose filters, then preview"}
+          description={hasError ? "Fix the highlighted filter on the right and preview again." : "Nothing runs until you press Preview report, so you always see what you are about to print."}
+        />
+      </Card>
+    );
+  if (count === 0)
+    return (
+      <Card>
+        <EmptyState
+          icon={FileSearch}
+          title="No records for these filters"
+          description="The report ran fine, but nothing matched. Try another month, all departments or all employees."
+          action={<Button onClick={onReset}>Reset filters</Button>}
+        />
+      </Card>
+    );
+
+  const rowsPaged = out.rows.slice(page * PAGE, page * PAGE + PAGE);
+  const pages = Math.max(1, Math.ceil(out.rows.length / PAGE));
+  const slipPages = out.slips ? Math.max(1, Math.ceil(out.slips.length / 4)) : 1;
+
+  return (
+    <Card className="print-doc">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
+        <div>
+          <p className="text-sm text-muted">{companyName}</p>
+          <h2 className="text-lg font-semibold">{report.name}</h2>
+          <p className="text-sm text-muted">
+            {applied.label} - <span aria-live="polite">{count} record{count === 1 ? "" : "s"}</span>
+          </p>
+        </div>
+        <div className="no-print flex gap-2">
+          <Button onClick={onPrint}>
+            <Printer aria-hidden className="size-4" /> Print
+          </Button>
+          <Button onClick={onExport}>
+            <Download aria-hidden className="size-4" /> Export CSV
+          </Button>
+        </div>
+      </div>
+
+      {out.slips && (
+        <div className="grid gap-4 p-5 sm:grid-cols-2">
+          {out.slips.slice(page * 4, page * 4 + 4).map(({ emp, pay }) => (
+            <article key={emp.id} className="rounded-lg border border-line p-4 text-sm" aria-label={`Payslip for ${emp.name}`}>
+              <header className="mb-3 border-b border-line pb-2">
+                <p className="font-semibold">{emp.name}</p>
+                <p className="text-muted">No. {emp.empNo} - {emp.designation}</p>
+              </header>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+                <dt>Basic</dt><dd className="text-right">{money(pay.basic)}</dd>
+                <dt>Allowance</dt><dd className="text-right">{money(pay.allowance)}</dd>
+                <dt className="font-medium">Gross</dt><dd className="text-right font-medium">{money(pay.gross)}</dd>
+                <dt>EPF (8%)</dt><dd className="text-right">-{money(pay.epfEmployee)}</dd>
+                <dt>PAYE</dt><dd className="text-right">-{money(pay.paye)}</dd>
+                <dt className="border-t border-line pt-1 font-semibold">Net pay</dt><dd className="border-t border-line pt-1 text-right font-semibold">{money(pay.net)}</dd>
+              </dl>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {out.letters && !out.slips && (
+        <div className="space-y-4 p-5">
+          {out.letters.map((l) => (
+            <article key={l.title} className="rounded-lg border border-line bg-surface-2 p-5 text-sm leading-relaxed">
+              <h3 className="mb-3 font-semibold">{l.title}</h3>
+              {l.lines.map((line, i) => (
+                <p key={i} className={line === "" ? "h-3" : undefined}>{line}</p>
+              ))}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {out.columns.length > 0 && (
+        <div className="overflow-x-auto" role="region" aria-label={`${report.name} table`} tabIndex={0}>
+          <table className="w-full min-w-[36rem] border-collapse text-sm">
+            <caption className="sr-only">{report.name} preview</caption>
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                {out.columns.map((c, i) => (
+                  <th key={c} scope="col" className={cn("px-4 py-2.5 font-semibold", out.numeric.includes(i) && "text-right")}>
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rowsPaged.map((r, ri) =>
+                r.header ? (
+                  <tr key={ri} className="bg-brand-soft">
+                    <th scope="colgroup" colSpan={out.columns.length} className="px-4 py-2 text-left font-semibold text-brand-soft-fg">
+                      {r.header}
+                    </th>
+                  </tr>
+                ) : (
+                  <tr key={ri} className={cn("border-b border-line last:border-0", r.total && "bg-surface-2 font-semibold")}>
+                    {r.cells.map((c, ci) => (
+                      <td key={ci} className={cn("whitespace-nowrap px-4 py-2", out.numeric.includes(ci) && "text-right tabular-nums")}>
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {((out.columns.length > 0 && pages > 1) || (out.slips && slipPages > 1)) && (
+        <Pager page={page} pages={out.slips ? slipPages : pages} setPage={setPage} />
+      )}
+      <p className="border-t border-line px-5 py-3 text-xs text-muted">Demo layout with invented data. Real ONIT layouts and calculations are not reproduced here.</p>
+    </Card>
+  );
+}
+
+function Pager({ page, pages, setPage }: { page: number; pages: number; setPage: (n: number) => void }) {
+  return (
+    <div className="no-print flex items-center justify-between border-t border-line px-4 py-2.5 text-sm text-muted">
+      <span>
+        Page {page + 1} of {pages}
+      </span>
+      <div className="flex gap-1">
+        <Button size="sm" variant="ghost" aria-label="Previous page" disabled={page === 0} onClick={() => setPage(page - 1)}>
+          <ChevronLeft aria-hidden className="size-4" />
+        </Button>
+        <Button size="sm" variant="ghost" aria-label="Next page" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>
+          <ChevronRight aria-hidden className="size-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}

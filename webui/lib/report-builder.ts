@@ -1,0 +1,210 @@
+import type { Bank, Company, Employee, Report } from "./demo-data";
+import { calcPay, sum } from "./payroll-demo";
+import type { Increment, Loan, NoPay } from "./store";
+import { money } from "./utils";
+
+/**
+ * Builds mock report output from the demo data. Layouts are simplified examples,
+ * NOT the real ONIT report layouts or calculations.
+ */
+
+export type Cell = string | number;
+export type Row = { cells: Cell[]; header?: string; total?: boolean };
+export type Letter = { title: string; lines: string[] };
+
+export type ReportOutput = {
+  columns: string[];
+  /** indexes of columns that hold money / numbers (right aligned) */
+  numeric: number[];
+  rows: Row[];
+  letters?: Letter[];
+  slips?: { emp: Employee; pay: ReturnType<typeof calcPay> }[];
+};
+
+export type Filters = {
+  employeeId: string;
+  department: string;
+  grouping: "none" | "department" | "grade";
+  sorting: "empNo" | "name" | "net";
+};
+
+export type BuildInput = {
+  report: Report;
+  company: Company;
+  periodLabel: string;
+  employees: Employee[];
+  banks: Bank[];
+  nopay: NoPay[];
+  loans: Loan[];
+  increments: Increment[];
+  filters: Filters;
+};
+
+const noResigned = new Set(["employee-listing", "employee-bank-details", "gratuity-listing"]);
+
+function yearsSince(joined: string) {
+  return Math.max(0, Math.floor((Date.UTC(2026, 11, 1) - new Date(joined).getTime()) / (365.25 * 86400000)));
+}
+
+const isCash = (_e: Employee, i: number) => i % 5 === 4;
+
+export function buildReport(inp: BuildInput): ReportOutput {
+  const { report, company, periodLabel, banks, filters } = inp;
+  const bankName = (id: string) => banks.find((b) => b.id === id)?.name ?? "-";
+
+  let emps = inp.employees.filter((e) => noResigned.has(report.id) || e.status !== "Resigned");
+  if (filters.department !== "all") emps = emps.filter((e) => e.department === filters.department);
+  if (filters.employeeId !== "all") emps = emps.filter((e) => e.id === filters.employeeId);
+
+  const byId = (id: string) => inp.employees.find((e) => e.id === id);
+  const perEmployee = (columns: string[], numeric: number[], cells: (e: Employee, i: number) => Cell[], totalCols: number[] = []): ReportOutput => {
+    const sorted = [...emps].sort((a, b) =>
+      filters.sorting === "name" ? a.name.localeCompare(b.name) : filters.sorting === "net" ? calcPay(b).net - calcPay(a).net : a.empNo.localeCompare(b.empNo),
+    );
+    const key = (e: Employee) => (filters.grouping === "department" ? e.department : filters.grouping === "grade" ? e.grade : "");
+    if (filters.grouping !== "none") sorted.sort((a, b) => key(a).localeCompare(key(b)));
+    const rows: Row[] = [];
+    let last: string | null = null;
+    sorted.forEach((e, i) => {
+      if (filters.grouping !== "none" && key(e) !== last) {
+        last = key(e);
+        rows.push({ cells: [], header: `${filters.grouping === "department" ? "Department" : "Grade"}: ${last}` });
+      }
+      rows.push({ cells: cells(e, i) });
+    });
+    if (totalCols.length && sorted.length) {
+      const body = rows.filter((r) => !r.header);
+      rows.push({ total: true, cells: columns.map((_, c) => (c === 0 ? "Total" : totalCols.includes(c) ? money(sum(body.map((r) => Number(String(r.cells[c]).replace(/,/g, "")) || 0))) : "")) });
+    }
+    return { columns, numeric, rows };
+  };
+
+  const simple = (columns: string[], numeric: number[], data: Cell[][], total = false): ReportOutput => ({
+    columns,
+    numeric,
+    rows: [...data.map((cells) => ({ cells })), ...(total && data.length ? [{ total: true, cells: columns.map((_, c) => (c === 0 ? "Total" : numeric.includes(c) ? money(sum(data.map((r) => Number(String(r[c]).replace(/,/g, "")) || 0))) : "")) }] : [])],
+  });
+
+  const pays = emps.map((e) => ({ e, p: calcPay(e) }));
+  const totalOf = (f: (p: ReturnType<typeof calcPay>) => number) => sum(pays.map((x) => f(x.p)));
+
+  switch (report.id) {
+    case "employee-listing":
+      return perEmployee(["No.", "Name", "Department", "Designation", "Grade", "Joined"], [], (e) => [e.empNo, e.name, e.department, e.designation, e.grade, e.joined]);
+    case "employee-bank-details":
+      return perEmployee(["No.", "Name", "Bank", "Branch", "Account"], [], (e) => [e.empNo, e.name, bankName(e.bankId), e.branch, e.account]);
+    case "gratuity-listing":
+      return perEmployee(["No.", "Name", "Joined", "Years", "Gratuity (Rs.)"], [3, 4], (e) => {
+        const y = yearsSince(e.joined);
+        return [e.empNo, e.name, e.joined, y, money(y >= 5 ? Math.round((e.basic / 2) * y) : 0)];
+      }, [4]);
+    case "individual-pay": {
+      const e = emps[0];
+      if (!e) return simple(["Month"], [], []);
+      const p = calcPay(e);
+      const m = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return simple(["Month", "Basic", "Allowance", "Gross", "EPF (8%)", "PAYE", "Net"], [1, 2, 3, 4, 5, 6], m.map((x) => [`${x} 2026`, money(p.basic), money(p.allowance), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)]));
+    }
+    case "salary-particulars": {
+      const e = emps[0];
+      if (!e) return simple(["Item"], [], []);
+      const p = calcPay(e);
+      return simple(["Item", "Amount (Rs.)"], [1], [["Basic salary", money(p.basic)], ["Allowance", money(p.allowance)], ["Gross", money(p.gross)], ["EPF employee (8%)", money(p.epfEmployee)], ["PAYE", money(p.paye)], ["Net pay", money(p.net)], ["EPF employer (12%)", money(p.epfCompany)], ["ETF (3%)", money(p.etf)]]);
+    }
+    case "increment-letter": {
+      const e = emps[0];
+      const inc = e ? inp.increments.find((i) => i.empId === e.id) : undefined;
+      if (!e) return { columns: [], numeric: [], rows: [], letters: [] };
+      const newBasic = inc?.newBasic ?? Math.round((e.basic * 1.08) / 500) * 500;
+      return {
+        columns: [],
+        numeric: [],
+        rows: [],
+        letters: [{ title: `Salary increment - ${e.name}`, lines: [`Dear ${e.name},`, `We are pleased to inform you that your basic salary will increase from Rs. ${money(e.basic)} to Rs. ${money(newBasic)}, effective ${inc?.effective ?? "01 January 2027"}.`, "Thank you for your service.", "", "Yours faithfully,", `Human Resources, ${company.name}`] }],
+      };
+    }
+    case "overtime-listing": {
+      const rows = pays.map(({ e }, i) => ({ e, h: (i * 3) % 9 })).filter((x) => x.h > 0);
+      return simple(["No.", "Name", "Hours", "Amount (Rs.)"], [2, 3], rows.map(({ e, h }) => [e.empNo, e.name, h, money(Math.round((e.basic / 200) * 1.5 * h))]), true);
+    }
+    case "nopay-listing":
+      return simple(["No.", "Name", "Days", "Deduction (Rs.)"], [2, 3], inp.nopay.flatMap((n) => { const e = byId(n.empId); return e && emps.includes(e) ? [[e.empNo, e.name, n.days, money(Math.round((e.basic / 30) * n.days))]] : []; }), true);
+    case "loan-schedule":
+      return simple(["No.", "Name", "Loan (Rs.)", "Instalment (Rs.)", "Paid", "Balance (Rs.)"], [2, 3, 5], inp.loans.flatMap((l) => { const e = byId(l.empId); return e && emps.includes(e) ? [[e.empNo, e.name, money(l.amount), money(l.amount / l.instalments), `${l.recovered}/${l.instalments}`, money(l.amount - (l.amount / l.instalments) * l.recovered)]] : []; }));
+    case "negative-salary": {
+      emps = emps.filter((e) => calcPay(e).net < 0);
+      return perEmployee(["No.", "Name", "Gross", "Deductions", "Net"], [2, 3, 4], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.gross), money(p.deductions), money(p.net)]; });
+    }
+    case "less-than-40": {
+      emps = emps.filter((e) => calcPay(e).net < calcPay(e).gross * 0.4);
+      return perEmployee(["No.", "Name", "Gross", "Net", "Net %"], [2, 3, 4], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.gross), money(p.net), `${Math.round((p.net / p.gross) * 100)}%`]; });
+    }
+    case "bank-salary-listing":
+      return perEmployee(["No.", "Name", "Bank", "Account", "Net (Rs.)"], [4], (e) => [e.empNo, e.name, bankName(e.bankId), e.account, money(calcPay(e).net)], [4]);
+    case "payroll-register":
+      return perEmployee(["No.", "Name", "Basic", "Allowance", "Gross", "EPF 8%", "PAYE", "Net"], [2, 3, 4, 5, 6, 7], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.basic), money(p.allowance), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)]; }, [2, 3, 4, 5, 6, 7]);
+    case "pay-slips":
+      return { columns: [], numeric: [], rows: [], slips: [...emps].sort((a, b) => a.empNo.localeCompare(b.empNo)).map((e) => ({ emp: e, pay: calcPay(e) })) };
+    case "department-summary": {
+      const depts = [...new Set(emps.map((e) => e.department))].sort();
+      return simple(["Department", "Employees", "Gross", "Deductions", "Net"], [1, 2, 3, 4], depts.map((d) => { const g = pays.filter((x) => x.e.department === d); return [d, g.length, money(sum(g.map((x) => x.p.gross))), money(sum(g.map((x) => x.p.deductions))), money(sum(g.map((x) => x.p.net)))]; }));
+    }
+    case "reconciliation": {
+      const items: [string, number][] = [["Headcount", emps.length], ["Gross pay", totalOf((p) => p.gross)], ["EPF (employee)", totalOf((p) => p.epfEmployee)], ["PAYE", totalOf((p) => p.paye)], ["Net pay", totalOf((p) => p.net)]];
+      return simple(["Item", "Previous month", periodLabel, "Change"], [1, 2, 3], items.map(([n, v]) => { const prev = Math.round(v * 0.97); return [n, money(prev), money(v), money(v - prev)]; }));
+    }
+    case "company-summary":
+      return simple(["Item", "Amount (Rs.)"], [1], [["Employees paid", emps.length], ["Total basic", money(totalOf((p) => p.basic))], ["Total allowances", money(totalOf((p) => p.allowance))], ["Gross pay", money(totalOf((p) => p.gross))], ["EPF employee", money(totalOf((p) => p.epfEmployee))], ["EPF employer", money(totalOf((p) => p.epfCompany))], ["ETF", money(totalOf((p) => p.etf))], ["PAYE", money(totalOf((p) => p.paye))], ["Net pay", money(totalOf((p) => p.net))]]);
+    case "summary-reports":
+      return simple(["Code", "Description", "Type", "Total (Rs.)"], [3], [["BASIC", "Basic salary", "Earning", money(totalOf((p) => p.basic))], ["ALLOW", "Cost of living allowance", "Earning", money(totalOf((p) => p.allowance))], ["EPF", "EPF employee", "Deduction", money(totalOf((p) => p.epfEmployee))], ["PAYE", "Income tax", "Deduction", money(totalOf((p) => p.paye))]]);
+    case "signature-list":
+      return perEmployee(["No.", "Name", "Net (Rs.)", "Signature"], [2], (e) => [e.empNo, e.name, money(calcPay(e).net), "______________"]);
+    case "stamp-summary": {
+      const cash = pays.filter((x, i) => isCash(x.e, i));
+      const over = cash.filter((x) => x.p.net > 25000);
+      return simple(["Item", "Value"], [1], [["Cash payments", cash.length], ["Payments above Rs. 25,000", over.length], ["Stamp duty (Rs. 25 each)", money(over.length * 25)]]);
+    }
+    case "coin-analysis": {
+      let left = Math.round(sum(pays.filter((x, i) => isCash(x.e, i)).map((x) => x.p.net)));
+      const out: Cell[][] = [];
+      for (const d of [5000, 1000, 500, 100, 50, 20, 10]) { out.push([`Rs. ${d}`, Math.floor(left / d)]); left %= d; }
+      return simple(["Note / coin", "Count"], [1], out);
+    }
+    case "bank-summary": {
+      const used = [...new Set(emps.map((e) => e.bankId))];
+      return simple(["Bank", "Employees", "Net total (Rs.)"], [1, 2], used.map((id) => { const g = pays.filter((x) => x.e.bankId === id); return [bankName(id), g.length, money(sum(g.map((x) => x.p.net)))]; }), false);
+    }
+    case "bank-letters": {
+      const used = [...new Set(emps.map((e) => e.bankId))];
+      return { columns: [], numeric: [], rows: [], letters: used.map((id) => { const g = pays.filter((x) => x.e.bankId === id); return { title: bankName(id), lines: ["The Manager,", bankName(id), "", `Salary payments - ${periodLabel}`, `Please credit ${g.length} accounts with a total of Rs. ${money(sum(g.map((x) => x.p.net)))} as per the attached list.`, "", `For ${company.name}`] }; }) };
+    }
+    case "bank-salary-letter":
+      return { columns: [], numeric: [], rows: [], letters: emps.length ? [{ title: "Bank salary letter", lines: ["The Manager,", "", `Salary transfer - ${periodLabel}`, `Please transfer Rs. ${money(totalOf((p) => p.net))} to ${emps.length} employee accounts.`, "", `For ${company.name}`] }] : [] };
+    case "cash-bank-summary": {
+      const cash = pays.filter((x, i) => isCash(x.e, i));
+      const bank = pays.filter((x, i) => !isCash(x.e, i));
+      return simple(["Method", "Employees", "Net total (Rs.)"], [1, 2], [["Cash", cash.length, money(sum(cash.map((x) => x.p.net)))], ["Bank transfer", bank.length, money(sum(bank.map((x) => x.p.net)))]]);
+    }
+    case "increment-details":
+      return simple(["No.", "Name", "Old basic", "New basic", "Effective"], [2, 3], inp.increments.flatMap((i) => { const e = byId(i.empId); return e && emps.includes(e) ? [[e.empNo, e.name, money(i.oldBasic), money(i.newBasic), i.effective]] : []; }));
+    case "etf-monthly":
+    case "etf-biannual": {
+      const m = report.id === "etf-biannual" ? 6 : 1;
+      return perEmployee(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], (e) => [e.empNo, e.name, e.epfNo, money(calcPay(e).etf * m)], [3]);
+    }
+    case "epf-monthly":
+    case "epf-biannual":
+    case "epf-as-at": {
+      const m = report.id === "epf-monthly" ? 1 : 6;
+      return perEmployee(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], (e) => { const p = calcPay(e); return [e.empNo, e.name, e.epfNo, money(p.epfEmployee * m), money(p.epfCompany * m), money((p.epfEmployee + p.epfCompany) * m)]; }, [3, 4, 5]);
+    }
+    default: {
+      const m = report.id === "tax-bi-annual" ? 6 : 1;
+      return perEmployee(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.gross * m), money(Math.max(0, p.gross - p.epfEmployee - 100000) * m), money(p.paye * m)]; }, [2, 3, 4]);
+    }
+  }
+}
+
+export function reportRecordCount(o: ReportOutput) {
+  return o.slips ? o.slips.length : o.letters && o.letters.length && !o.rows.length ? o.letters.length : o.rows.filter((r) => !r.header && !r.total).length;
+}

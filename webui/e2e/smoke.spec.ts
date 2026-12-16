@@ -1,0 +1,129 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// Demo data only. Any user name and password are accepted by the prototype.
+async function login(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("User name").fill("demo");
+  await page.getByLabel("Password").fill("demo");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+}
+
+test("login validates required fields, then opens the dashboard", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Enter your user name.")).toBeVisible();
+  await expect(page.getByText("Enter your password.")).toBeVisible();
+  await login(page);
+});
+
+test("signed-out visitors are sent to login", async ({ page }) => {
+  await page.goto("/employees");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("dashboard checklist: month end needs typed confirmation", async ({ page }) => {
+  await login(page);
+  await page.getByRole("button", { name: "Mark postings complete" }).click();
+  await page.getByRole("button", { name: "Run payroll process" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Run payroll process" }).click();
+  await page.getByRole("button", { name: "Mark reports checked" }).click();
+  await page.getByRole("button", { name: "Run month end" }).click();
+  const confirm = page.getByRole("dialog").getByRole("button", { name: "Run month end" });
+  await expect(confirm).toBeDisabled();
+  await page.getByLabel("Type MONTH END to continue").fill("month end");
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(page.getByText("is closed. Postings for this month are locked.")).toBeVisible();
+});
+
+test("add employee: stepper validates before moving on, cancel never leaves the app", async ({ page }) => {
+  await login(page);
+  await page.goto("/employees/new");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Personal/ }).first()).toBeVisible();
+});
+
+test("postings: batch total mismatch blocks save; empty state for missing overtime codes", async ({ page }) => {
+  await login(page);
+  await page.goto("/postings");
+  await page.getByLabel("Batch total (optional control total)").fill("999");
+  await page.getByRole("button", { name: "Save postings" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "differs from the batch total" })).toBeVisible();
+
+  // company 002 has no overtime codes
+  await page.getByRole("button", { name: /Company:/ }).click();
+  await page.getByRole("option", { name: /Primary Campus/ }).click();
+  await page.getByRole("tab", { name: "Overtime" }).click();
+  await expect(page.getByText("Overtime codes are not set up for this company")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Set up overtime codes" })).toBeVisible();
+});
+
+test("reports: needs an employee, then previews and handles empty results", async ({ page }) => {
+  await login(page);
+  await page.goto("/reports/individual-pay");
+  await page.getByRole("button", { name: "Preview report" }).click();
+  await expect(page.getByText("Choose an employee first.")).toBeVisible();
+
+  await page.goto("/reports/payroll-register");
+  await page.getByRole("button", { name: "Preview report" }).click();
+  await expect(page.getByRole("table", { name: "Payroll Register preview" })).toBeVisible();
+
+  await page.goto("/reports/negative-salary");
+  await page.getByRole("button", { name: "Preview report" }).click();
+  await expect(page.getByText("No records for these filters")).toBeVisible();
+});
+
+test("setup: add a department with validation", async ({ page }) => {
+  await login(page);
+  await page.goto("/setup/departments");
+  await page.getByRole("button", { name: "Add department" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Code is required.")).toBeVisible();
+  await page.getByRole("dialog").getByLabel(/^Code/).fill("HR");
+  await page.getByRole("dialog").getByLabel(/^Name/).fill("Human Resources");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("cell", { name: "HR", exact: true })).toBeVisible();
+});
+
+test("command palette opens with Ctrl+K", async ({ page }) => {
+  await login(page);
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+for (const path of ["/", "/employees", "/postings", "/reports", "/reports/payroll-register", "/setup/codes"]) {
+  test(`no serious accessibility violations on ${path}`, async ({ page }) => {
+    await login(page);
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+  });
+}
+
+for (const path of ["/", "/reports/payroll-register"]) {
+  test(`dark theme has no serious accessibility violations on ${path}`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("onit-theme", "dark"));
+    await login(page);
+    await page.goto(path);
+    if (path !== "/") await page.getByRole("button", { name: "Preview report" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+  });
+}
+
+test("@mobile layout has no horizontal scroll and opens the menu drawer", async ({ page }) => {
+  await login(page);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("link", { name: "Employees" }).first()).toBeVisible();
+});

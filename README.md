@@ -21,6 +21,7 @@ The repository holds the **binaries and data only - there is no VB6 source code*
 | `tools/` | Helper scripts: register controls, launch, choose database. |
 | `archive/` | Old exe builds, old/duplicate reports, VSS `.topi` leftovers, scratch files. Not needed to run the app. |
 | `docs/ANALYSIS.md` | Findings from the analysis of the files. |
+| `webui/` | Clickable **UI redesign prototype** (Next.js, demo data only, not connected to the database). See `webui/README.md`. |
 
 ## Database (`DB/`)
 
