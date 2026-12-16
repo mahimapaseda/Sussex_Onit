@@ -44,8 +44,12 @@ names from 30-09-2019 to 05-03-2026). `ReadyPay`, `ReadyBonus`, `ReadyPay1.exe` 
 3. **No source code**: the project cannot be rebuilt. Ask the vendor for the source or at least keep the exact build used in
    production.
 4. **Two diverging databases**: decide which is the system of record and archive the other.
-5. **Repository size**: `.mdb` files use Git LFS. GitHub's free LFS quota is 1 GB, so avoid committing new versions of the
-   databases often. Old 2018 backups were kept out of the repo for that reason.
+5. **Repository size**: `.mdb` files use Git LFS (about 1.2 GB in total including the 2018 backups). GitHub's free LFS quota is
+   1 GB, so a data pack is required, and new versions of the databases should not be committed often.
+6. **Reports reported as missing**: seven of the eight report templates listed in `docs/TEST-REPORT.md` (B2) exist as
+   `archive/vss-topi/*.rpt.topi` (valid Crystal Reports files, older versions). They have not been tested in the application.
+   Only `RptBankSalaryACLNew.rpt` is absent.
+7. **Report count**: `ONIT1/` contains 62 `.rpt` files (72 including `archive/old-reports`).
 
 ## Repository clean-up done on the `development` branch
 - Added `.gitattributes` (LFS for `.mdb`, binary rules, CRLF for `.bat`), `.gitignore`, README and helper scripts.
@@ -53,5 +57,13 @@ names from 30-09-2019 to 05-03-2026). `ReadyPay`, `ReadyBonus`, `ReadyPay1.exe` 
   files and scratch files (TeamViewer, PSD, JPG, setup log) into `archive/`.
 - Reports that the newest exe does not reference by name, but which may be loaded through sub-reports or built-up names
   (for example `RptSncQSub`, `RptT9Report`, `RptTimeInOut`), were left in `ONIT1/` on purpose.
+- Merged the original `main` branch (one commit, the unorganised copy of the folder) into `development`. All its files exist in
+  `development` with identical content except:
+  - the four 2018 `.mdb` backups and `New Tax Updates 23042018/Readypay.mdb.topi`, now stored in `archive/` via Git LFS;
+  - `ONIT1/Support/setup.rpt` (275 bytes on `main`, 283 bytes on `development`; `development`'s version was kept);
+  - `ReadyPay.PDM`, `ReadyPay.TXT`, `ST6UNST.LOG`, `ONIT1/Bats/BIMAL.txt` and `ONIT1/DiskettTransfer/*` differ from `main` only in line
+    endings (`development` keeps the byte-exact originals).
+  - On `main`, `DB/Readypay.mdb` was the 49-company file and `DB/New folder/Readypay.mdb` the 50-company file; the same two files
+    are here as `archive/old-databases/Readypay_49companies.mdb` and `DB/Readypay.mdb`.
 - Made the 50-company database the single master `DB/Readypay.mdb` and moved the 49-company copy to `archive/old-databases/` (not merged: the files are diverging copies of the same DB).
 

@@ -52,6 +52,10 @@ The app is **32-bit**, so it needs the 32-bit ActiveX controls registered.
 - Updating `ONITPMS.exe`: put the new vendor build in `ONIT1/` and move the previous one to `archive/old-builds/`.
 - Vendor builds are issued roughly once a year (see file names in `archive/old-builds/`). No expiry check was found in the
   strings or database; if a newer build is needed, request it from the vendor.
-- Four 2018 database backups and a 170 MB `.topi` copy are kept only on the original PC in `archive/local-only/`
-  (git-ignored) because of GitHub's 100 MB file limit.
+- The older 2018 database backups (`archive/old-databases/Readypay02102018.mdb`, `Readypay24042018.mdb`,
+  `Readypay28022018.mdb`, `Reports10042018.mdb`) and the 170 MB `archive/vss-topi/New Tax Updates 23042018/Readypay.mdb.topi`
+  are now tracked with **Git LFS** (they came from the original `main` branch). Together they add about 677 MB of LFS storage,
+  so a GitHub LFS data pack is needed (the free quota is 1 GB).
+- The `main` branch was merged into `development`. The files on `main` were the original, unorganised copy of this folder; they
+  are in `archive/` and `ONIT1/` here with the same content (verified by hash).
 

@@ -3,6 +3,7 @@
 
 # Large Access databases are stored with Git LFS (GitHub blocks files > 100 MB)
 *.mdb filter=lfs diff=lfs merge=lfs -text
+*.mdb.topi filter=lfs diff=lfs merge=lfs -text
 
 # Binary files: never touch line endings
 *.exe binary
