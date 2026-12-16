@@ -1,6 +1,5 @@
 "use client";
 
-import { companies } from "@/lib/demo-data";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Building2, Check, ChevronsUpDown, Search } from "lucide-react";
@@ -8,7 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 /** Searchable company picker (replaces the old drop-down with 50 entries). */
 export function CompanySwitcher() {
-  const { company, setCompanyId } = useStore();
+  const { companies, company, setCompanyId } = useStore();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);

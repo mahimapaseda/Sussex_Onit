@@ -3,18 +3,8 @@
  * No real employee, salary or bank data from the ONIT database is used here.
  */
 
-export type Company = {
-  id: string;
-  code: string;
-  name: string;
-  address: string;
-  epfNo: string;
-  etfNo: string;
-  /** false -> Postings > Overtime shows the "set up overtime codes" empty state */
-  hasOvertimeCodes: boolean;
-  hasLoanCodes: boolean;
-  payslipConfigured: boolean;
-};
+import type { Bank, Code, Company, Employee, Simple } from "./types";
+export type { Bank, Code, Company, Employee, Simple };
 
 export const companies: Company[] = [
   { id: "c001", code: "001", name: "Lakeview Academy - Head Office", address: "12 Temple Road, Kandy", epfNo: "A/10001", etfNo: "E/20001", hasOvertimeCodes: true, hasLoanCodes: true, payslipConfigured: true },
@@ -25,7 +15,6 @@ export const companies: Company[] = [
   { id: "c006", code: "006", name: "Southern Auto Parts", address: "5 Beach Road, Galle", epfNo: "C/50614", etfNo: "E/60614", hasOvertimeCodes: true, hasLoanCodes: true, payslipConfigured: false },
 ];
 
-export type Bank = { id: string; code: string; name: string; branches: string };
 export const initialBanks: Bank[] = [
   { id: "b1", code: "7010", name: "Bank of Ceylon", branches: "Kandy, Colombo Main, Galle" },
   { id: "b2", code: "7056", name: "Commercial Bank", branches: "Kandy City, Peradeniya, Colombo Fort" },
@@ -35,7 +24,6 @@ export const initialBanks: Bank[] = [
   { id: "b6", code: "7135", name: "People's Bank", branches: "Kandy, Jaffna, Galle" },
 ];
 
-export type Code = { id: string; code: string; name: string; type: "Earning" | "Deduction"; taxable: boolean; epf: boolean };
 export const initialCodes: Code[] = [
   { id: "k1", code: "BASIC", name: "Basic salary", type: "Earning", taxable: true, epf: true },
   { id: "k2", code: "ALLOW", name: "Cost of living allowance", type: "Earning", taxable: true, epf: false },
@@ -47,7 +35,6 @@ export const initialCodes: Code[] = [
   { id: "k8", code: "LOAN", name: "Loan recovery", type: "Deduction", taxable: false, epf: false },
 ];
 
-export type Simple = { id: string; code: string; name: string };
 export const initialDepartments: Simple[] = [
   { id: "d1", code: "ACAD", name: "Academic" },
   { id: "d2", code: "ADMIN", name: "Administration" },
@@ -67,30 +54,6 @@ export const initialCostCentres: Simple[] = [
 ];
 export const designations = ["Teacher", "Senior Teacher", "Clerk", "Accountant", "Driver", "Office Assistant", "Principal", "Counsellor"];
 export const categories = ["Permanent", "Contract", "Probation"];
-
-export type Employee = {
-  id: string;
-  companyId: string;
-  empNo: string;
-  name: string;
-  nic: string;
-  phone: string;
-  email: string;
-  address: string;
-  department: string;
-  designation: string;
-  grade: string;
-  category: string;
-  status: "Active" | "New" | "Resigned";
-  joined: string;
-  basic: number;
-  allowance: number;
-  bankId: string;
-  branch: string;
-  account: string;
-  epfNo: string;
-  taxDirection: "Primary" | "Secondary" | "Exempt";
-};
 
 // small deterministic PRNG so the demo data is the same on every load
 function rng(seed: number) {

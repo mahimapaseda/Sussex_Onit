@@ -6,7 +6,7 @@ import { BareInput, BareSelect } from "@/components/ui/form";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/misc";
 import type { Employee } from "@/lib/demo-data";
 import { useStore } from "@/lib/store";
-import { downloadCsv, money } from "@/lib/utils";
+import { downloadExcel, money } from "@/lib/utils";
 import { Download, Search, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,14 +69,18 @@ export default function EmployeesPage() {
           <>
             <Button
               onClick={() =>
-                downloadCsv(`employees-${company.code}.csv`, [
-                  ["No", "Name", "NIC", "Department", "Designation", "Grade", "Status", "Basic", "Bank", "Account"],
-                  ...rows.map((e) => [e.empNo, e.name, e.nic, e.department, e.designation, e.grade, e.status, e.basic, banks.find((b) => b.id === e.bankId)?.name ?? "", e.account]),
-                ])
+                downloadExcel(
+                  `employees-${company.code}.xlsx`,
+                  [
+                    ["No", "Name", "NIC", "Department", "Designation", "Grade", "Status", "Basic", "Bank", "Account"],
+                    ...rows.map((e) => [e.empNo, e.name, e.nic, e.department, e.designation, e.grade, e.status, e.basic, banks.find((b) => b.id === e.bankId)?.name ?? "", e.account]),
+                  ],
+                  { sheetName: `Employees ${company.code}`, numericColumns: [7] },
+                )
               }
               disabled={rows.length === 0}
             >
-              <Download aria-hidden className="size-4" /> Export CSV
+              <Download aria-hidden className="size-4" /> Export Excel
             </Button>
             <Link href="/employees/new">
               <Button variant="primary">

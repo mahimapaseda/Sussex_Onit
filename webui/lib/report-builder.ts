@@ -1,6 +1,7 @@
 import type { Bank, Company, Employee, Report } from "./demo-data";
 import { calcPay, sum } from "./payroll-demo";
 import type { Increment, Loan, NoPay } from "./store";
+import type { PayslipCalc } from "./types";
 import { money } from "./utils";
 
 /**
@@ -37,6 +38,8 @@ export type BuildInput = {
   nopay: NoPay[];
   loans: Loan[];
   increments: Increment[];
+  overtimeHours?: Record<string, { n: number; d: number }>;
+  calcForEmployee?: (e: Employee) => PayslipCalc;
   filters: Filters;
 };
 
@@ -46,10 +49,11 @@ function yearsSince(joined: string) {
   return Math.max(0, Math.floor((Date.UTC(2026, 11, 1) - new Date(joined).getTime()) / (365.25 * 86400000)));
 }
 
-const isCash = (_e: Employee, i: number) => i % 5 === 4;
+const isCash = (e: Employee, i: number) => (e.paymentMethod ? e.paymentMethod === "Cash" : i % 5 === 4);
 
 export function buildReport(inp: BuildInput): ReportOutput {
   const { report, company, periodLabel, banks, filters } = inp;
+  const payOf = inp.calcForEmployee ?? ((e: Employee) => calcPay(e));
   const bankName = (id: string) => banks.find((b) => b.id === id)?.name ?? "-";
 
   let emps = inp.employees.filter((e) => noResigned.has(report.id) || e.status !== "Resigned");
@@ -59,7 +63,7 @@ export function buildReport(inp: BuildInput): ReportOutput {
   const byId = (id: string) => inp.employees.find((e) => e.id === id);
   const perEmployee = (columns: string[], numeric: number[], cells: (e: Employee, i: number) => Cell[], totalCols: number[] = []): ReportOutput => {
     const sorted = [...emps].sort((a, b) =>
-      filters.sorting === "name" ? a.name.localeCompare(b.name) : filters.sorting === "net" ? calcPay(b).net - calcPay(a).net : a.empNo.localeCompare(b.empNo),
+      filters.sorting === "name" ? a.name.localeCompare(b.name) : filters.sorting === "net" ? payOf(b).net - payOf(a).net : a.empNo.localeCompare(b.empNo),
     );
     const key = (e: Employee) => (filters.grouping === "department" ? e.department : filters.grouping === "grade" ? e.grade : "");
     if (filters.grouping !== "none") sorted.sort((a, b) => key(a).localeCompare(key(b)));
@@ -85,7 +89,7 @@ export function buildReport(inp: BuildInput): ReportOutput {
     rows: [...data.map((cells) => ({ cells })), ...(total && data.length ? [{ total: true, cells: columns.map((_, c) => (c === 0 ? "Total" : numeric.includes(c) ? money(sum(data.map((r) => Number(String(r[c]).replace(/,/g, "")) || 0))) : "")) }] : [])],
   });
 
-  const pays = emps.map((e) => ({ e, p: calcPay(e) }));
+  const pays = emps.map((e) => ({ e, p: payOf(e) }));
   const totalOf = (f: (p: ReturnType<typeof calcPay>) => number) => sum(pays.map((x) => f(x.p)));
 
   switch (report.id) {
@@ -101,15 +105,15 @@ export function buildReport(inp: BuildInput): ReportOutput {
     case "individual-pay": {
       const e = emps[0];
       if (!e) return simple(["Month"], [], []);
-      const p = calcPay(e);
+      const p = payOf(e);
       const m = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       return simple(["Month", "Basic", "Allowance", "Gross", "EPF (8%)", "PAYE", "Net"], [1, 2, 3, 4, 5, 6], m.map((x) => [`${x} 2026`, money(p.basic), money(p.allowance), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)]));
     }
     case "salary-particulars": {
       const e = emps[0];
       if (!e) return simple(["Item"], [], []);
-      const p = calcPay(e);
-      return simple(["Item", "Amount (Rs.)"], [1], [["Basic salary", money(p.basic)], ["Allowance", money(p.allowance)], ["Gross", money(p.gross)], ["EPF employee (8%)", money(p.epfEmployee)], ["PAYE", money(p.paye)], ["Net pay", money(p.net)], ["EPF employer (12%)", money(p.epfCompany)], ["ETF (3%)", money(p.etf)]]);
+      const p = payOf(e);
+      return simple(["Item", "Amount (Rs.)"], [1], [["Basic salary", money(p.basic)], ["Allowance", money(p.allowance)], ["Overtime & extra earnings", money(p.overtimeAmount + p.extraEarnings)], ["No-pay deduction", money(p.nopayDeduction)], ["Gross", money(p.gross)], ["EPF employee", money(p.epfEmployee)], ["APIT / PAYE", money(p.paye)], ["Loan & other deductions", money(p.loanRecovery + p.extraDeductions + p.stampDuty)], ["Net pay", money(p.net)], ["EPF employer", money(p.epfCompany)], ["ETF", money(p.etf)]]);
     }
     case "increment-letter": {
       const e = emps[0];
@@ -124,27 +128,34 @@ export function buildReport(inp: BuildInput): ReportOutput {
       };
     }
     case "overtime-listing": {
-      const rows = pays.map(({ e }, i) => ({ e, h: (i * 3) % 9 })).filter((x) => x.h > 0);
-      return simple(["No.", "Name", "Hours", "Amount (Rs.)"], [2, 3], rows.map(({ e, h }) => [e.empNo, e.name, h, money(Math.round((e.basic / 200) * 1.5 * h))]), true);
+      const ot = inp.overtimeHours ?? {};
+      const rows = pays
+        .map(({ e, p }) => {
+          const entry = ot[e.id];
+          const hrs = (entry?.n ?? 0) + (entry?.d ?? 0);
+          return { e, hrs, amt: p.overtimeAmount };
+        })
+        .filter((x) => x.hrs > 0 || x.amt > 0);
+      return simple(["No.", "Name", "Hours", "Amount (Rs.)"], [2, 3], rows.map(({ e, hrs, amt }) => [e.empNo, e.name, hrs, money(amt)]), true);
     }
     case "nopay-listing":
       return simple(["No.", "Name", "Days", "Deduction (Rs.)"], [2, 3], inp.nopay.flatMap((n) => { const e = byId(n.empId); return e && emps.includes(e) ? [[e.empNo, e.name, n.days, money(Math.round((e.basic / 30) * n.days))]] : []; }), true);
     case "loan-schedule":
       return simple(["No.", "Name", "Loan (Rs.)", "Instalment (Rs.)", "Paid", "Balance (Rs.)"], [2, 3, 5], inp.loans.flatMap((l) => { const e = byId(l.empId); return e && emps.includes(e) ? [[e.empNo, e.name, money(l.amount), money(l.amount / l.instalments), `${l.recovered}/${l.instalments}`, money(l.amount - (l.amount / l.instalments) * l.recovered)]] : []; }));
     case "negative-salary": {
-      emps = emps.filter((e) => calcPay(e).net < 0);
-      return perEmployee(["No.", "Name", "Gross", "Deductions", "Net"], [2, 3, 4], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.gross), money(p.deductions), money(p.net)]; });
+      emps = emps.filter((e) => payOf(e).net < 0);
+      return perEmployee(["No.", "Name", "Gross", "Deductions", "Net"], [2, 3, 4], (e) => { const p = payOf(e); return [e.empNo, e.name, money(p.gross), money(p.deductions), money(p.net)]; });
     }
     case "less-than-40": {
-      emps = emps.filter((e) => calcPay(e).net < calcPay(e).gross * 0.4);
-      return perEmployee(["No.", "Name", "Gross", "Net", "Net %"], [2, 3, 4], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.gross), money(p.net), `${Math.round((p.net / p.gross) * 100)}%`]; });
+      emps = emps.filter((e) => payOf(e).net < payOf(e).gross * 0.4);
+      return perEmployee(["No.", "Name", "Gross", "Net", "Net %"], [2, 3, 4], (e) => { const p = payOf(e); return [e.empNo, e.name, money(p.gross), money(p.net), `${Math.round((p.net / Math.max(1, p.gross)) * 100)}%`]; });
     }
     case "bank-salary-listing":
-      return perEmployee(["No.", "Name", "Bank", "Account", "Net (Rs.)"], [4], (e) => [e.empNo, e.name, bankName(e.bankId), e.account, money(calcPay(e).net)], [4]);
+      return perEmployee(["No.", "Name", "Bank", "Account", "Net (Rs.)"], [4], (e) => [e.empNo, e.name, bankName(e.bankId), e.account, money(payOf(e).net)], [4]);
     case "payroll-register":
-      return perEmployee(["No.", "Name", "Basic", "Allowance", "Gross", "EPF 8%", "PAYE", "Net"], [2, 3, 4, 5, 6, 7], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.basic), money(p.allowance), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)]; }, [2, 3, 4, 5, 6, 7]);
+      return perEmployee(["No.", "Name", "Basic", "Allowance", "Gross", "EPF 8%", "PAYE", "Net"], [2, 3, 4, 5, 6, 7], (e) => { const p = payOf(e); return [e.empNo, e.name, money(p.basic), money(p.allowance + p.overtimeAmount + p.extraEarnings), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)]; }, [2, 3, 4, 5, 6, 7]);
     case "pay-slips":
-      return { columns: [], numeric: [], rows: [], slips: [...emps].sort((a, b) => a.empNo.localeCompare(b.empNo)).map((e) => ({ emp: e, pay: calcPay(e) })) };
+      return { columns: [], numeric: [], rows: [], slips: [...emps].sort((a, b) => a.empNo.localeCompare(b.empNo)).map((e) => ({ emp: e, pay: payOf(e) })) };
     case "department-summary": {
       const depts = [...new Set(emps.map((e) => e.department))].sort();
       return simple(["Department", "Employees", "Gross", "Deductions", "Net"], [1, 2, 3, 4], depts.map((d) => { const g = pays.filter((x) => x.e.department === d); return [d, g.length, money(sum(g.map((x) => x.p.gross))), money(sum(g.map((x) => x.p.deductions))), money(sum(g.map((x) => x.p.net)))]; }));
@@ -158,7 +169,7 @@ export function buildReport(inp: BuildInput): ReportOutput {
     case "summary-reports":
       return simple(["Code", "Description", "Type", "Total (Rs.)"], [3], [["BASIC", "Basic salary", "Earning", money(totalOf((p) => p.basic))], ["ALLOW", "Cost of living allowance", "Earning", money(totalOf((p) => p.allowance))], ["EPF", "EPF employee", "Deduction", money(totalOf((p) => p.epfEmployee))], ["PAYE", "Income tax", "Deduction", money(totalOf((p) => p.paye))]]);
     case "signature-list":
-      return perEmployee(["No.", "Name", "Net (Rs.)", "Signature"], [2], (e) => [e.empNo, e.name, money(calcPay(e).net), "______________"]);
+      return perEmployee(["No.", "Name", "Net (Rs.)", "Signature"], [2], (e) => [e.empNo, e.name, money(payOf(e).net), "______________"]);
     case "stamp-summary": {
       const cash = pays.filter((x, i) => isCash(x.e, i));
       const over = cash.filter((x) => x.p.net > 25000);
@@ -190,17 +201,17 @@ export function buildReport(inp: BuildInput): ReportOutput {
     case "etf-monthly":
     case "etf-biannual": {
       const m = report.id === "etf-biannual" ? 6 : 1;
-      return perEmployee(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], (e) => [e.empNo, e.name, e.epfNo, money(calcPay(e).etf * m)], [3]);
+      return perEmployee(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], (e) => [e.empNo, e.name, e.epfNo, money(payOf(e).etf * m)], [3]);
     }
     case "epf-monthly":
     case "epf-biannual":
     case "epf-as-at": {
       const m = report.id === "epf-monthly" ? 1 : 6;
-      return perEmployee(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], (e) => { const p = calcPay(e); return [e.empNo, e.name, e.epfNo, money(p.epfEmployee * m), money(p.epfCompany * m), money((p.epfEmployee + p.epfCompany) * m)]; }, [3, 4, 5]);
+      return perEmployee(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], (e) => { const p = payOf(e); return [e.empNo, e.name, e.epfNo, money(p.epfEmployee * m), money(p.epfCompany * m), money((p.epfEmployee + p.epfCompany) * m)]; }, [3, 4, 5]);
     }
     default: {
       const m = report.id === "tax-bi-annual" ? 6 : 1;
-      return perEmployee(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], (e) => { const p = calcPay(e); return [e.empNo, e.name, money(p.gross * m), money(Math.max(0, p.gross - p.epfEmployee - 100000) * m), money(p.paye * m)]; }, [2, 3, 4]);
+      return perEmployee(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], (e) => { const p = payOf(e); return [e.empNo, e.name, money(p.gross * m), money(p.taxableGross * m), money(p.paye * m)]; }, [2, 3, 4]);
     }
   }
 }

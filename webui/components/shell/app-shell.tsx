@@ -227,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <ShortcutItems layout="strip" onExit={exit} />
             </Suspense>
           </nav>
-          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+          <main id="main" tabIndex={-1} className="w-full px-4 py-5 sm:px-6">
             {children}
           </main>
         </div>
@@ -242,7 +242,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex justify-between gap-4"><dt>Move between menus</dt><dd><kbd className="rounded border border-line px-1.5">Left</kbd> <kbd className="rounded border border-line px-1.5">Right</kbd></dd></div>
         </dl>
         <p className="mt-4 text-sm text-muted">
-          The menus and the Shortcuts strip are arranged like the old ONIT PMS window. This is a design prototype: all people, salaries and bank accounts are invented, and nothing is saved when you reload the page.
+          The menus and the Shortcuts strip are arranged like the old ONIT PMS window. All data, postings, and statutory rules are saved to the local SQLite payroll database.
         </p>
       </Dialog>
     </div>

@@ -11,20 +11,27 @@ export default function LoginPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [pw, setPw] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; pw?: string }>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; pw?: string; form?: string }>({});
 
   useEffect(() => {
     if (ready && user) router.replace("/");
   }, [ready, user, router]);
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     const er: typeof errors = {};
     if (!name.trim()) er.name = "Enter your user name.";
     if (!pw) er.pw = "Enter your password.";
     setErrors(er);
     if (Object.keys(er).length) return;
-    signIn(name.trim().toUpperCase());
+    setSubmitting(true);
+    const res = await signIn(name.trim().toUpperCase(), pw);
+    setSubmitting(false);
+    if (!res.ok) {
+      setErrors({ form: res.error ?? "Invalid user name or password." });
+      return;
+    }
     router.replace("/");
   }
 
@@ -43,12 +50,17 @@ export default function LoginPage() {
         <form onSubmit={submit} noValidate className="space-y-4">
           <TextField label="User name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} autoComplete="username" autoFocus required />
           <TextField label="Password" type="password" value={pw} onChange={(e) => setPw(e.target.value)} error={errors.pw} autoComplete="current-password" required />
-          <Button type="submit" variant="primary" size="lg" className="w-full">
-            Sign in
+          {errors.form && (
+            <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+              {errors.form}
+            </p>
+          )}
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={submitting}>
+            {submitting ? "Signing in..." : "Sign in"}
           </Button>
         </form>
         <p className="mt-6 rounded-lg bg-brand-soft px-3 py-2 text-sm text-brand-soft-fg">
-          Design prototype with demo data. Use any user name and any password.
+          SQLite payroll database active (50 companies). Default accounts: ADMIN / admin123 or DEMO / demo.
         </p>
       </div>
     </main>

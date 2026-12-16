@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/toast";
 import { months, reports } from "@/lib/demo-data";
 import { buildReport, reportRecordCount, type Filters, type ReportOutput } from "@/lib/report-builder";
 import { useStore } from "@/lib/store";
-import { cn, downloadCsv, money } from "@/lib/utils";
+import { cn, downloadExcel, money } from "@/lib/utils";
 import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, FileSearch, Printer, Settings2, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -36,7 +36,20 @@ export default function ReportPage() {
 
 function ReportView({ report }: { report: (typeof reports)[number] }) {
   const store = useStore();
-  const { company, companyEmployees, departments, banks, nopay, loans, increments, period, favourites, toggleFavourite } = store;
+  const {
+    company,
+    companyEmployees,
+    departments,
+    banks,
+    nopay,
+    loans,
+    increments,
+    overtime,
+    calcEmployeePay,
+    period,
+    favourites,
+    toggleFavourite,
+  } = store;
   const toast = useToast();
 
   const [draft, setDraft] = useState<Filters>(defaultFilters);
@@ -68,16 +81,33 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     setApplied({ f: { ...draft }, label: `${months[month]} ${year}` });
   }
 
+  const selectedPeriodKey = `${year}-${String(month + 1).padStart(2, "0")}`;
   const out: ReportOutput | null =
     applied && !missing
-      ? buildReport({ report, company, periodLabel: applied.label, employees: companyEmployees, banks, nopay, loans, increments, filters: applied.f })
+      ? buildReport({
+          report,
+          company,
+          periodLabel: applied.label,
+          employees: companyEmployees,
+          banks,
+          nopay,
+          loans,
+          increments,
+          overtimeHours: overtime[`${company.id}|${selectedPeriodKey}`],
+          calcForEmployee: (e) => calcEmployeePay(e, selectedPeriodKey),
+          filters: applied.f,
+        })
       : null;
   const count = out ? reportRecordCount(out) : 0;
 
-  function exportCsv() {
+  function exportExcel() {
     if (!out || !out.rows.length) return toast("Nothing to export for this layout. Use Print instead.", "error");
-    downloadCsv(`${report.id}-${year}-${String(month + 1).padStart(2, "0")}.csv`, [out.columns, ...out.rows.filter((r) => !r.header).map((r) => r.cells)]);
-    toast("CSV downloaded.");
+    downloadExcel(
+      `${report.id}-${year}-${String(month + 1).padStart(2, "0")}.xlsx`,
+      [out.columns, ...out.rows.filter((r) => !r.header).map((r) => r.cells)],
+      { sheetName: report.name, numericColumns: out.numeric },
+    );
+    toast("Excel (.xlsx) downloaded.");
   }
 
   return (
@@ -104,7 +134,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="order-2 min-w-0 lg:order-1">
-          <Preview report={report} out={out} applied={applied} count={count} missing={missing} page={page} setPage={setPage} companyName={company.name} noEmployees={companyEmployees.length === 0} onReset={() => { setDraft(defaultFilters); setApplied(null); }} onPrint={() => window.print()} onExport={exportCsv} hasError={!!error} />
+          <Preview report={report} out={out} applied={applied} count={count} missing={missing} page={page} setPage={setPage} companyId={company.id} periodKey={selectedPeriodKey} companyName={company.name} noEmployees={companyEmployees.length === 0} onReset={() => { setDraft(defaultFilters); setApplied(null); }} onPrint={() => window.print()} onExport={exportExcel} hasError={!!error} />
         </div>
 
         <aside aria-label="Report filters" className="no-print order-1 lg:order-2">
@@ -192,6 +222,8 @@ function Preview({
   missing,
   page,
   setPage,
+  companyId,
+  periodKey,
   companyName,
   noEmployees,
   onReset,
@@ -206,6 +238,8 @@ function Preview({
   missing: { text: string; cta: string; href: string } | null;
   page: number;
   setPage: (n: number) => void;
+  companyId: string;
+  periodKey: string;
   companyName: string;
   noEmployees: boolean;
   onReset: () => void;
@@ -270,12 +304,33 @@ function Preview({
             {applied.label} - <span aria-live="polite">{count} record{count === 1 ? "" : "s"}</span>
           </p>
         </div>
-        <div className="no-print flex gap-2">
+        <div className="no-print flex flex-wrap gap-2">
+          {(report.id === "bank-salary-listing" || report.id === "bank-summary" || report.id === "bank-letters" || report.id === "bank-salary-letter") && (
+            <a href={`/api/exports?type=slips&companyId=${companyId}&periodKey=${periodKey}`} download>
+              <Button>
+                <Download aria-hidden className="size-4" /> SLIPS (.txt)
+              </Button>
+            </a>
+          )}
+          {report.id.startsWith("epf-") && (
+            <a href={`/api/exports?type=epf&companyId=${companyId}&periodKey=${periodKey}`} download>
+              <Button>
+                <Download aria-hidden className="size-4" /> EPF C-Form (.xlsx)
+              </Button>
+            </a>
+          )}
+          {report.id.startsWith("etf-") && (
+            <a href={`/api/exports?type=etf&companyId=${companyId}&periodKey=${periodKey}`} download>
+              <Button>
+                <Download aria-hidden className="size-4" /> ETF Return (.xlsx)
+              </Button>
+            </a>
+          )}
           <Button onClick={onPrint}>
             <Printer aria-hidden className="size-4" /> Print
           </Button>
           <Button onClick={onExport}>
-            <Download aria-hidden className="size-4" /> Export CSV
+            <Download aria-hidden className="size-4" /> Export Excel
           </Button>
         </div>
       </div>
@@ -353,7 +408,7 @@ function Preview({
       {((out.columns.length > 0 && pages > 1) || (out.slips && slipPages > 1)) && (
         <Pager page={page} pages={out.slips ? slipPages : pages} setPage={setPage} />
       )}
-      <p className="border-t border-line px-5 py-3 text-xs text-muted">Demo layout with invented data. Real ONIT layouts and calculations are not reproduced here.</p>
+      <p className="border-t border-line px-5 py-3 text-xs text-muted">Generated from local SQLite payroll data using active Sri Lankan EPF / ETF / APIT rules.</p>
     </Card>
   );
 }

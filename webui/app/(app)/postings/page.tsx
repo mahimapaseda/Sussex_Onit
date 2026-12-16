@@ -106,7 +106,7 @@ function EarningsGrid({ code, label, type, locked }: { code: string; label: stri
     if (diff !== null && diff !== 0) return setError(`The entered total differs from the batch total by ${money(Math.abs(diff))}. Fix the amounts or the batch total.`);
     setError("");
     savePosting(code, Object.fromEntries(active.map((e) => [e.id, Number(vals[e.id]) || 0])));
-    toast(`${label}: ${active.filter((e) => Number(vals[e.id]) > 0).length} entries saved (demo).`);
+    toast(`${label}: ${active.filter((e) => Number(vals[e.id]) > 0).length} entries saved to SQLite.`);
   }
 
   if (active.length === 0) return <Card><EmptyState icon={Tags} title="No active employees" description="Add employees before posting." action={<Link href="/employees/new"><Button variant="primary">Add employee</Button></Link>} /></Card>;
@@ -178,11 +178,8 @@ function EarningsGrid({ code, label, type, locked }: { code: string; label: stri
 /* --------------------------------- Overtime --------------------------------- */
 
 function OvertimeTab({ locked }: { locked: boolean }) {
-  const { company, companyEmployees } = useStore();
-  const toast = useToast();
-  const active = companyEmployees.filter((e) => e.status !== "Resigned");
-  const [hrs, setHrs] = useState<Record<string, { n: string; d: string }>>({});
-
+  const { company, period, overtime, saveOvertime } = useStore();
+  const key = `${company.id}|${period.year}-${String(period.month + 1).padStart(2, "0")}`;
   if (!company.hasOvertimeCodes) {
     return (
       <Card>
@@ -199,6 +196,32 @@ function OvertimeTab({ locked }: { locked: boolean }) {
       </Card>
     );
   }
+  return <OvertimeGrid key={key} saved={overtime[key]} onSave={saveOvertime} locked={locked} />;
+}
+
+function OvertimeGrid({
+  saved,
+  onSave,
+  locked,
+}: {
+  saved?: Record<string, { n: number; d: number }>;
+  onSave: (hours: Record<string, { n: number; d: number }>) => void;
+  locked: boolean;
+}) {
+  const { companyEmployees } = useStore();
+  const toast = useToast();
+  const active = companyEmployees.filter((e) => e.status !== "Resigned");
+  const [hrs, setHrs] = useState<Record<string, { n: string; d: string }>>(() =>
+    Object.fromEntries(
+      active.map((e) => [
+        e.id,
+        {
+          n: saved?.[e.id]?.n ? String(saved[e.id].n) : "",
+          d: saved?.[e.id]?.d ? String(saved[e.id].d) : "",
+        },
+      ]),
+    ),
+  );
 
   const amount = (id: string, basic: number) => {
     const h = hrs[id];
@@ -232,7 +255,7 @@ function OvertimeTab({ locked }: { locked: boolean }) {
     <Card>
       <CardHeader
         title="Overtime"
-        description="Hours are paid at 1.5x or 2x the hourly rate (basic / 200). Demo rule."
+        description="Hours are paid at 1.5x or 2x the hourly rate (basic / 200) and saved to SQLite."
         actions={
           <Button
             variant="primary"
@@ -240,7 +263,14 @@ function OvertimeTab({ locked }: { locked: boolean }) {
             onClick={() => {
               const bad = active.filter((e) => Number(hrs[e.id]?.n) < 0 || Number(hrs[e.id]?.d) < 0);
               if (bad.length) return toast("Hours cannot be negative.", "error");
-              toast("Overtime saved (demo).");
+              const payload = Object.fromEntries(
+                active.map((e) => [
+                  e.id,
+                  { n: Number(hrs[e.id]?.n) || 0, d: Number(hrs[e.id]?.d) || 0 },
+                ]),
+              );
+              onSave(payload);
+              toast("Overtime saved to SQLite.");
             }}
           >
             <Save aria-hidden className="size-4" /> Save overtime
@@ -352,7 +382,7 @@ function LoansTab({ locked }: { locked: boolean }) {
     setErr(er);
     if (Object.keys(er).length) return;
     addLoan({ empId: f.emp, code: loanCodes[0]?.code ?? "LOAN", amount: Number(f.amount), instalments: Number(f.instalments), recovered: 0, start: f.start });
-    toast("Loan recorded (demo).");
+    toast("Loan recorded in SQLite.");
     setF({ emp: "", amount: "", instalments: "12", start: "" });
   }
 
@@ -397,7 +427,7 @@ function LoansTab({ locked }: { locked: boolean }) {
 /* --------------------------------- Increments --------------------------------- */
 
 function IncrementsTab({ locked }: { locked: boolean }) {
-  const { companyEmployees, increments, addIncrement } = useStore();
+  const { companyEmployees, increments, addIncrement, applyIncrements } = useStore();
   const toast = useToast();
   const [f, setF] = useState({ emp: "", newBasic: "", effective: "" });
   const [err, setErr] = useState<Record<string, string>>({});
@@ -415,7 +445,7 @@ function IncrementsTab({ locked }: { locked: boolean }) {
     setErr(er);
     if (Object.keys(er).length || !current) return;
     addIncrement({ empId: current.id, oldBasic: current.basic, newBasic: Number(f.newBasic), effective: f.effective });
-    toast("Increment recorded. Applying it to the basic salary is a separate, confirmed step (demo).");
+    toast("Increment recorded. Click 'Apply pending increments' when ready to update basic salary.");
     setF({ emp: "", newBasic: "", effective: "" });
   }
 
@@ -425,7 +455,7 @@ function IncrementsTab({ locked }: { locked: boolean }) {
     { key: "inc", header: "Increment", align: "right", render: (i) => money(i.newBasic - i.oldBasic) },
     { key: "new", header: "New basic", align: "right", render: (i) => money(i.newBasic) },
     { key: "eff", header: "Effective", render: (i) => i.effective },
-    { key: "st", header: "Status", render: () => <Badge tone="warn">Not applied</Badge> },
+    { key: "st", header: "Status", render: (i) => (i.applied ? <Badge tone="ok">Applied</Badge> : <Badge tone="warn">Not applied</Badge>) },
   ];
 
   return (
@@ -450,7 +480,24 @@ function IncrementsTab({ locked }: { locked: boolean }) {
         </form>
       </Card>
       <Card className="lg:col-span-2">
-        <CardHeader title="Recorded increments" />
+        <CardHeader
+          title="Recorded increments"
+          actions={
+            increments.some((i) => !i.applied) ? (
+              <Button
+                size="sm"
+                variant="primary"
+                disabled={locked}
+                onClick={async () => {
+                  const count = await applyIncrements();
+                  toast(`Updated basic salary for ${count} employee${count === 1 ? "" : "s"}.`);
+                }}
+              >
+                Apply pending increments
+              </Button>
+            ) : undefined
+          }
+        />
         <DataTable caption="Increments" columns={columns} rows={increments} rowKey={(i) => i.id} empty={<EmptyState title="No increments recorded" />} />
       </Card>
     </div>

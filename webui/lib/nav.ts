@@ -4,8 +4,11 @@ import {
   CalendarClock,
   CalendarOff,
   Clock,
+  Database,
   HandCoins,
   LogOut,
+  Scale,
+  ShieldCheck,
   UserRound,
   FileBarChart,
   Landmark,
@@ -52,6 +55,9 @@ export const navGroups: NavGroup[] = [
       { label: "Grades", href: "/setup/grades", icon: Banknote, keywords: "entitlement" },
       { label: "Cost centres", href: "/setup/cost-centres", icon: CalendarClock, keywords: "cost centers" },
       { label: "Payslip order", href: "/setup/payslip-order", icon: ListOrdered, keywords: "print sequence" },
+      { label: "Tax & statutory rules", href: "/setup/statutory", icon: Scale, keywords: "apit paye slabs epf etf relief" },
+      { label: "Users & passwords", href: "/setup/users", icon: ShieldCheck, keywords: "security login accounts password" },
+      { label: "Database & audit log", href: "/setup/system", icon: Database, keywords: "backup sqlite audit import" },
     ],
   },
 ];
@@ -80,6 +86,7 @@ export const menus: MenuDef[] = [
       { label: "Grades", href: "/setup/grades" },
       { label: "Cost centres", href: "/setup/cost-centres" },
       { label: "Payslip order", href: "/setup/payslip-order" },
+      { label: "Tax & statutory rules", href: "/setup/statutory" },
     ],
   },
   {
@@ -116,7 +123,12 @@ export const menus: MenuDef[] = [
   },
   {
     label: "Tools",
-    entries: [{ label: "Search everything", action: "palette", hint: "Ctrl K" }],
+    entries: [
+      { label: "Manage users & passwords", href: "/setup/users" },
+      { label: "Database backup & audit log", href: "/setup/system" },
+      { label: "Tax & statutory rules", href: "/setup/statutory" },
+      { label: "Search everything", action: "palette", hint: "Ctrl K" },
+    ],
   },
   {
     label: "Help",

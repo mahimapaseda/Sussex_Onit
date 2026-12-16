@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:import": "node scripts/import-data.mjs",
+    "db:backup": "node scripts/import-data.mjs --backup"
   },
   "dependencies": {
     "clsx": "^2.1.1",

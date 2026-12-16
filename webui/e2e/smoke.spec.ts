@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Demo data only. Any user name and password are accepted by the prototype.
+// Valid seeded test account: DEMO / demo (ADMIN / admin123 also seeded).
 async function login(page: Page) {
   await page.goto("/login");
   await page.getByLabel("User name").fill("demo");
@@ -10,11 +10,32 @@ async function login(page: Page) {
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 }
 
-test("login validates required fields, then opens the dashboard", async ({ page }) => {
+test("login validates required fields, rejects wrong passwords and unknown users, then opens the dashboard", async ({ page, request }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Enter your user name.")).toBeVisible();
   await expect(page.getByText("Enter your password.")).toBeVisible();
+
+  // Wrong password for existing account must fail
+  await page.getByLabel("User name").fill("demo");
+  await page.getByLabel("Password").fill("wrong-password-123");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Invalid user name or password." })).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+
+  // Unknown username with any password must fail
+  await page.getByLabel("User name").fill("unknownuser");
+  await page.getByLabel("Password").fill("anypassword");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Invalid user name or password." })).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+
+  // Unauthenticated API mutations and exports must return 401
+  const unauthPayroll = await request.post("/api/payroll", { data: { action: "backup_database" } });
+  expect(unauthPayroll.status()).toBe(401);
+  const unauthExport = await request.get("/api/exports?type=slips");
+  expect(unauthExport.status()).toBe(401);
+
   await login(page);
 });
 
@@ -36,6 +57,11 @@ test("dashboard checklist: month end needs typed confirmation", async ({ page })
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(page.getByText("is closed. Postings for this month are locked.")).toBeVisible();
+  // Verify persistence across full page reload from SQLite, then reopen month
+  await page.reload();
+  await expect(page.getByText("is closed. Postings for this month are locked.")).toBeVisible();
+  await page.getByRole("button", { name: "Reopen month" }).click();
+  await expect(page.getByText("is closed. Postings for this month are locked.")).toBeHidden();
 });
 
 test("add employee: stepper validates before moving on, cancel never leaves the app", async ({ page }) => {
@@ -172,4 +198,35 @@ test("@mobile layout has no horizontal scroll and opens the menu drawer", async 
   expect(overflow).toBeLessThanOrEqual(1);
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.getByRole("link", { name: "Employees" }).first()).toBeVisible();
+});
+
+test("sqlite replacement features: 50 companies, editable statutory tax rules, and 152-byte SLIPS export", async ({ page }) => {
+  await login(page);
+
+  // 1. All 50 companies exist in the company switcher (including 050 Sussex College)
+  await page.getByRole("button", { name: /Company:/ }).click();
+  await page.getByRole("combobox", { name: /Search companies/ }).fill("050");
+  await expect(page.getByRole("option", { name: /050.*Sussex College/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // 2. Editable Sri Lankan statutory tax rules screen loads and saves
+  await page.goto("/setup/statutory");
+  await expect(page.getByRole("heading", { name: /Tax & statutory rules/ })).toBeVisible();
+  await page.getByRole("button", { name: "Save statutory rules" }).click();
+  await expect(page.getByText(/Saved statutory rule effective/)).toBeVisible();
+
+  // 3. SLIPS bank transfer file export returns exact 152-byte fixed-width records (authenticated via browser context)
+  const slipsRes = await page.request.get("/api/exports?type=slips&companyId=c001&periodKey=2026-12");
+  expect(slipsRes.ok()).toBe(true);
+  const buf = await slipsRes.body();
+  expect(buf.byteLength).toBeGreaterThan(0);
+  expect(buf.byteLength % 152).toBe(0);
+
+  // 4. EPF C-Form export returns valid OpenXML Excel (.xlsx) PKZIP workbook
+  const epfRes = await page.request.get("/api/exports?type=epf&companyId=c001&periodKey=2026-12");
+  expect(epfRes.ok()).toBe(true);
+  expect(epfRes.headers()["content-type"]).toContain("openxmlformats-officedocument.spreadsheetml.sheet");
+  const xlsxBuf = await epfRes.body();
+  expect(xlsxBuf[0]).toBe(0x50); // 'P'
+  expect(xlsxBuf[1]).toBe(0x4b); // 'K'
 });

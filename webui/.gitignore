@@ -43,3 +43,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# local SQLite payroll database & backups (never commit real payroll data)
+/data/
