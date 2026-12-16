@@ -1,4 +1,4 @@
-# Sussex_Onit - ONIT PMS (ReadyPay) payroll system
+# Sussex PMS - payroll management system (built on ONIT PMS / ReadyPay)
 
 Compiled **Visual Basic 6** payroll application (ONIT PMS, built on ReadyPay, vendor: Onit Technologies) used by the
 Sussex / Ceylinco educational group in Sri Lanka (EPF, ETF, PAYE, bank transfers, payslips, Crystal Reports 8 reports).
@@ -36,14 +36,14 @@ The file is a Jet 4 `.mdb` protected with a database password that the applicati
 called exactly `Readypay.mdb`: `tools\Use-Database.bat` copies the master into `ONIT1\Readypay.mdb` (git-ignored, never commit it).
 ## One-file installer (recommended)
 
-Download **`ONITPMS-Setup-1.3.0.exe`** from the GitHub release and run it as administrator. It installs the app to `C:\ONIT1` with
+Download **`Sussex-PMS-Setup-1.5.0.exe`** from the GitHub release and run it as administrator. It installs the app to `C:\ONIT1` with
 all support controls, registers the 32-bit ActiveX controls, installs the full master database (`Readypay.mdb`, all 50 companies,
 real data) and creates Desktop / Start Menu shortcuts that start the app already configured. An existing `Readypay.mdb` in the
 install folder is never overwritten and is kept on uninstall. Rebuild with Inno Setup: `ISCC installer\ONITPMS.iss`.
 
 ### Web UI one-file installer
 
-`ONITPMS-Web-Setup-1.4.0.exe` installs the new web app (bundled Node 22 + production build) to `C:\ONIT-Web` together with the full
+`Sussex-PMS-Web-Setup-1.5.0.exe` installs the new web app (bundled Node 22 + production build) to `C:\ONIT-Web` together with the full
 migrated `payroll.db` (all 50 companies, 159,862 historical payslips, all legacy tables). The shortcut starts it on
 http://localhost:3000 (this PC only). Existing `data\payroll.db` is never overwritten. Build script: `installer-web\ONITWeb.iss`.
 

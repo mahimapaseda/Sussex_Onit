@@ -1,17 +1,17 @@
-﻿; ONIT PMS installer - bundles the app, all support controls and the full master Readypay.mdb (real data).
+; Sussex PMS installer - bundles the app, all support controls and the full master Readypay.mdb (real data).
 #define AppVer "1.00.0265"
-#define RelVer "1.3.0"
+#define RelVer "1.5.0"
 [Setup]
 AppId={{6F1C2B7A-5D0E-4C1B-9E3A-5355535845585F4F}
-AppName=ONIT PMS (Sussex)
+AppName=Sussex PMS
 AppVersion={#AppVer} (package {#RelVer})
 AppPublisher=Sussex Group / Onit Technologies
 DefaultDirName=C:\ONIT1
 DisableDirPage=no
-DefaultGroupName=ONIT PMS
+DefaultGroupName=Sussex PMS
 PrivilegesRequired=admin
 OutputDir=output
-OutputBaseFilename=ONITPMS-Setup-{#RelVer}
+OutputBaseFilename=Sussex-PMS-Setup-{#RelVer}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -30,10 +30,10 @@ Source: "Launch-ONIT.cmd"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Register-Controls.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\ONIT PMS"; Filename: "{app}\Launch-ONIT.cmd"; IconFilename: "{app}\ONITPMS.exe"; WorkingDir: "{app}"; Flags: runminimized
-Name: "{commondesktop}\ONIT PMS"; Filename: "{app}\Launch-ONIT.cmd"; IconFilename: "{app}\ONITPMS.exe"; WorkingDir: "{app}"; Flags: runminimized
-Name: "{group}\ONIT folder (database, backups)"; Filename: "{app}"
+Name: "{group}\Sussex PMS"; Filename: "{app}\Launch-ONIT.cmd"; IconFilename: "{app}\ONITPMS.exe"; WorkingDir: "{app}"; Flags: runminimized
+Name: "{commondesktop}\Sussex PMS"; Filename: "{app}\Launch-ONIT.cmd"; IconFilename: "{app}\ONITPMS.exe"; WorkingDir: "{app}"; Flags: runminimized
+Name: "{group}\Sussex PMS folder (database, backups)"; Filename: "{app}"
 
 [Run]
 Filename: "{cmd}"; Parameters: "/c ""{app}\Register-Controls.cmd"""; StatusMsg: "Registering 32-bit controls..."; Flags: runhidden waituntilterminated
-Filename: "{app}\Launch-ONIT.cmd"; Description: "Start ONIT PMS now"; Flags: postinstall nowait skipifsilent shellexec runminimized
+Filename: "{app}\Launch-ONIT.cmd"; Description: "Start Sussex PMS now"; Flags: postinstall nowait skipifsilent shellexec runminimized

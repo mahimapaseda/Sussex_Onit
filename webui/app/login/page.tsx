@@ -40,10 +40,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-8 shadow-lg">
         <div className="mb-6 flex items-center gap-3">
           <span aria-hidden className="flex size-11 items-center justify-center rounded-xl bg-brand text-base font-bold text-brand-fg">
-            ON
+            SP
           </span>
           <div>
-            <h1 className="text-xl font-semibold">ONIT PMS</h1>
+            <h1 className="text-xl font-semibold">Sussex PMS</h1>
             <p className="text-sm text-muted">Sign in to continue</p>
           </div>
         </div>

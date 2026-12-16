@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} aria-hidden />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-side shadow-xl" aria-label="Navigation drawer">
             <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
-              <span className="font-semibold text-side-fg">ONIT PMS</span>
+              <span className="font-semibold text-side-fg">Sussex PMS</span>
               <Button variant="ghost" onClick={() => setDrawer(false)} aria-label="Close menu" className="px-2.5 text-side-fg hover:bg-white/10">
                 <X aria-hidden className="size-5" />
               </Button>
@@ -172,7 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Menu aria-hidden className="size-5" />
           </Button>
           <Link href="/" className="rounded px-2 text-sm font-bold text-brand">
-            ONIT PMS
+            Sussex PMS
           </Link>
           <div className="hidden lg:block">
             <MenuBar

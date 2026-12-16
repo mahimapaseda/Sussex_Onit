@@ -1,4 +1,4 @@
-# ONIT PMS — Self-Owned Web & SQLite Payroll System (`webui/`)
+# Sussex PMS — Self-Owned Web & SQLite Payroll System (`webui/`)
 
 Full-stack replacement for the legacy VB6 `ONITPMS.exe` + `Readypay.mdb` + Crystal Reports 8 desktop application, built with **Next.js 16**, **React 19**, **TypeScript**, and Node's built-in **SQLite** (`node:sqlite`).
 

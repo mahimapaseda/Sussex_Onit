@@ -1,5 +1,5 @@
 @echo off
-rem ONIT PMS launcher: puts Support DLLs on PATH, points the app at this folder's Readypay.mdb, starts the app.
+rem Sussex PMS launcher: puts Support DLLs on PATH, points the app at this folder's Readypay.mdb, starts the app.
 set "ONIT=%~dp0"
 if "%ONIT:~-1%"=="\" set "ONIT=%ONIT:~0,-1%"
 set "PATH=%ONIT%\Support;%PATH%"

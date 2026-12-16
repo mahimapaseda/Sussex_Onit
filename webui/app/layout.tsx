@@ -3,8 +3,8 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "ONIT PMS (UI prototype)",
-  description: "Redesigned ONIT PMS payroll interface. Clickable prototype with demo data only.",
+  title: "Sussex PMS",
+  description: "Sussex PMS payroll management system.",
 };
 
 export const viewport: Viewport = {

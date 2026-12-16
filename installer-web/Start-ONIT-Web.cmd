@@ -1,5 +1,5 @@
 @echo off
-rem ONIT PMS Web - starts the local payroll web app and opens the browser.
+rem Sussex PMS Web - starts the local payroll web app and opens the browser.
 set "HERE=%~dp0"
 if "%HERE:~-1%"=="\" set "HERE=%HERE:~0,-1%"
 set "PAYROLL_DB_PATH=%HERE%\data\payroll.db"
