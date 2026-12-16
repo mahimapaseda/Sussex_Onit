@@ -1,0 +1,516 @@
+[Root]
+Most Recent Package=ReadyPay Installation
+
+
+[Package|Standard Setup Package|Root]
+SubWizProgID=PDWizard.SetupPkgSubWiz
+BuildFolder=c:\Program Files\ReadyProducts
+
+[Package|Standard Setup Package|Configure DAO ISAMs]
+Applicable=No
+
+[Package|Standard Setup Package|Configure DAO ODBC]
+JetWorkspace=
+ODBCDirect=
+
+[Package|Standard Setup Package|Files Found]
+
+[Package|Standard Setup Package|Files Released]
+SSCSDK80.DLL=
+u2LBAR.DLL=
+u25TOTAL.DLL=
+u25STORE.DLL=
+p2BBND.DLL=
+p2BBDE.DLL=
+Crystal=
+
+[Package|Standard Setup Package|Missing Dependency Information]
+C:\Program Files\Xceed Components\Xceed Zip Compression Library\Bin\XceedZip.dll=
+C:\Program Files\Common Files\System\ado\msado21.tlb=
+C:\Program Files\Common Files\Microsoft Shared\DAO\dao360.dll=
+
+[Package|Standard Setup Package|Out-of-Date Dependency Information]
+C:\Program Files\ProtoView\ActiveXSuite8\pvdtb80.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvdt80.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\PVCalendar.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvCurr.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvxplore8.ocx=
+C:\WINDOWS\system32\Comdlg32.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvMask.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvDateEdit.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvNum.ocx=
+C:\WINDOWS\system32\MSCOMCTL.OCX=
+C:\WINDOWS\system32\MSSTDFMT.DLL=
+C:\Program Files\ProtoView\ActiveXSuite8\PVOutlookBar.ocx=
+C:\WINDOWS\system32\scrrun.dll=
+C:\Program Files\ProtoView\ActiveXSuite8\PVCombo.ocx=
+
+[Package|Standard Setup Package|Files Added]
+
+[Package|Standard Setup Package|Files Removed]
+
+[Package|Standard Setup Package|Files In Project]
+D:\System\ReadyPayStandard\ReadyPay.exe=Yes
+C:\WINDOWS\system32\msvbvm60.dll=Yes
+C:\WINDOWS\system32\oleaut32.dll=Yes
+C:\WINDOWS\system32\olepro32.dll=Yes
+C:\WINDOWS\system32\asycfilt.dll=Yes
+C:\WINDOWS\system32\stdole2.tlb=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\COMCAT.DLL=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\PVCombo.ocx=Yes
+C:\WINDOWS\system32\scrrun.dll=Yes
+C:\WINDOWS\system32\msvcrt.dll=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\PVOutlookBar.ocx=Yes
+C:\WINDOWS\system32\cpeaut32.dll=Yes
+C:\WINDOWS\system32\crpe32.dll=Yes
+C:\WINDOWS\system32\Implode.dll=Yes
+C:\WINDOWS\system32\Crpaig80.dll=Yes
+C:\WINDOWS\system32\mfc42.dll=Yes
+C:\WINDOWS\Crystal\Crxlat32.dll=Yes
+C:\WINDOWS\system32\p2bdao.dll=Yes
+C:\WINDOWS\Crystal\p2bxbse.dll=Yes
+C:\WINDOWS\system32\p2ctdao.dll=Yes
+C:\WINDOWS\system32\p2irdao.dll=Yes
+C:\WINDOWS\Crystal\p2sifmx.dll=Yes
+C:\WINDOWS\system32\P2smon.dll=Yes
+C:\WINDOWS\system32\p2sodbc.dll=Yes
+C:\WINDOWS\Crystal\p2sora7.dll=Yes
+C:\WINDOWS\Crystal\p2ssql.dll=Yes
+C:\WINDOWS\Crystal\p2ssyb10.dll=Yes
+C:\WINDOWS\Crystal\p2soledb.dll=Yes
+C:\WINDOWS\Crystal\u2ddisk.dll=Yes
+C:\WINDOWS\Crystal\u2dmapi.dll=Yes
+C:\WINDOWS\Crystal\u2dnotes.dll=Yes
+C:\WINDOWS\Crystal\u2dpost.dll=Yes
+C:\WINDOWS\Crystal\u2dvim.dll=Yes
+C:\WINDOWS\Crystal\u2dapp.dll=Yes
+C:\WINDOWS\Crystal\u2fcr.dll=Yes
+C:\WINDOWS\Crystal\u2fhtml.dll=Yes
+C:\WINDOWS\Crystal\u2fodbc.dll=Yes
+C:\WINDOWS\Crystal\u2frec.dll=Yes
+C:\WINDOWS\Crystal\u2frtf.dll=Yes
+C:\WINDOWS\Crystal\u2fsepv.dll=Yes
+C:\WINDOWS\Crystal\u2ftext.dll=Yes
+C:\WINDOWS\Crystal\u2fwks.dll=Yes
+C:\WINDOWS\Crystal\u2fwordw.dll=Yes
+C:\WINDOWS\Crystal\u2fxls.dll=Yes
+C:\WINDOWS\Crystal\u25dts.dll=Yes
+C:\WINDOWS\Crystal\u2l2000.dll=Yes
+C:\WINDOWS\Crystal\u2lcom.dll=Yes
+C:\WINDOWS\Crystal\u2ldts.dll=Yes
+C:\WINDOWS\Crystal\u2lsamp1.dll=Yes
+C:\WINDOWS\Crystal\u252000.dll=Yes
+C:\WINDOWS\system32\MSSTDFMT.DLL=Yes
+C:\Program Files\Common Files\Microsoft Shared\DAO\dao360.dll=Yes
+C:\Program Files\Common Files\Designer\MSDERUN.DLL=Yes
+C:\Program Files\Common Files\System\ado\msado21.tlb=Yes
+C:\Program Files\Xceed Components\Xceed Zip Compression Library\Bin\XceedZip.dll=Yes
+C:\WINDOWS\system32\MSCOMCT2.OCX=Yes
+C:\WINDOWS\system32\MSCOMCTL.OCX=Yes
+C:\WINDOWS\system32\Crystl32.OCX=Yes
+C:\WINDOWS\system32\TABCTL32.OCX=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvNum.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvprgbar.ocx=Yes
+C:\WINDOWS\system32\COMCTL32.OCX=Yes
+C:\WINDOWS\system32\RICHTX32.OCX=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\RICHED32.DLL=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvDateEdit.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvMask.ocx=Yes
+C:\WINDOWS\system32\Comdlg32.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvbutton.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvxplore8.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvCurr.ocx=Yes
+C:\WINDOWS\system32\MSMAPI32.OCX=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\PVCalendar.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvText.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvdt80.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvdtb80.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvLine.ocx=Yes
+D:\System\ReadyPayStandard\PayHelp.HLP=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\MDAC_TYP.EXE=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP.EXE=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP1.EXE=Yes
+C:\WINDOWS\system32\VB6STKIT.DLL=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\ST6UNST.EXE=Yes
+
+[Package|Standard Setup Package|Configure Registry Files]
+Applicable=No
+
+[Package|Standard Setup Package|Configure Remote Servers]
+Applicable=No
+
+[Package|Standard Setup Package|Install Locations]
+D:\System\ReadyPayStandard\ReadyPay.exe=$(AppPath)
+C:\WINDOWS\system32\msvbvm60.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\oleaut32.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\olepro32.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\asycfilt.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\stdole2.tlb=$(WinSysPathSysFile)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\COMCAT.DLL=$(WinSysPathSysFile)
+C:\Program Files\ProtoView\ActiveXSuite8\PVCombo.ocx=$(WinSysPath)
+C:\WINDOWS\system32\scrrun.dll=$(WinSysPath)
+C:\WINDOWS\system32\msvcrt.dll=$(WinSysPathSysFile)
+C:\Program Files\ProtoView\ActiveXSuite8\PVOutlookBar.ocx=$(WinSysPath)
+C:\WINDOWS\system32\cpeaut32.dll=$(WinSysPath)
+C:\WINDOWS\system32\crpe32.dll=$(WinSysPath)
+C:\WINDOWS\system32\Implode.dll=$(AppPath)
+C:\WINDOWS\system32\Crpaig80.dll=$(WinSysPath)
+C:\WINDOWS\system32\mfc42.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\Crxlat32.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2bdao.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2bxbse.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2ctdao.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2irdao.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2sifmx.dll=$(WinSysPath)
+C:\WINDOWS\system32\P2smon.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2sodbc.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2sora7.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2ssql.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2ssyb10.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2soledb.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2ddisk.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dmapi.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dnotes.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dpost.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dvim.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dapp.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fcr.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fhtml.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fodbc.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2frec.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2frtf.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fsepv.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2ftext.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fwks.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fwordw.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fxls.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u25dts.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2l2000.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2lcom.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2ldts.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2lsamp1.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u252000.dll=$(WinSysPath)
+C:\WINDOWS\system32\MSSTDFMT.DLL=$(WinSysPath)
+C:\Program Files\Common Files\Microsoft Shared\DAO\dao360.dll=$(WinSysPath)
+C:\Program Files\Common Files\Designer\MSDERUN.DLL=$(CommonFiles)\designer
+C:\Program Files\Common Files\System\ado\msado21.tlb=$(WinSysPath)
+C:\Program Files\Xceed Components\Xceed Zip Compression Library\Bin\XceedZip.dll=$(WinSysPath)
+C:\WINDOWS\system32\MSCOMCT2.OCX=$(WinSysPath)
+C:\WINDOWS\system32\MSCOMCTL.OCX=$(WinSysPath)
+C:\WINDOWS\system32\Crystl32.OCX=$(WinSysPath)
+C:\WINDOWS\system32\TABCTL32.OCX=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvNum.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvprgbar.ocx=$(WinSysPath)
+C:\WINDOWS\system32\COMCTL32.OCX=$(WinSysPath)
+C:\WINDOWS\system32\RICHTX32.OCX=$(WinSysPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\RICHED32.DLL=$(WinSysPathSysFile)
+C:\Program Files\ProtoView\ActiveXSuite8\pvDateEdit.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvMask.ocx=$(WinSysPath)
+C:\WINDOWS\system32\Comdlg32.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvbutton.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvxplore8.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvCurr.ocx=$(WinSysPath)
+C:\WINDOWS\system32\MSMAPI32.OCX=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\PVCalendar.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvText.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvdt80.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvdtb80.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvLine.ocx=$(WinSysPath)
+D:\System\ReadyPayStandard\PayHelp.HLP=$(AppPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\MDAC_TYP.EXE=$(AppPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP.EXE=$(AppPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP1.EXE=$(WinPath)
+C:\WINDOWS\system32\VB6STKIT.DLL=$(WinSysPathSysFile)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\ST6UNST.EXE=$(WinPath)
+
+[Package|Standard Setup Package|Configure Shared Files]
+Applicable=Yes
+D:\System\ReadyPayStandard\ReadyPay.exe=Yes
+C:\WINDOWS\system32\Implode.dll=Yes
+D:\System\ReadyPayStandard\PayHelp.HLP=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\MDAC_TYP.EXE=Yes
+
+[Package|Standard Setup Package|Distribution]
+Type=single
+Size=
+Title=ReadyPay
+
+[Package|Standard Setup Package|IconGroups]
+Group0=ReadyPay
+PrivateGroup0=True
+Parent0=$(Programs)
+
+[Package|Standard Setup Package|ReadyPay]
+Icon1=ReadyPay.exe
+Title1=ReadyPay
+StartIn1=$(AppPath)
+Key1=Icon1
+
+[Package|Standard Setup Package|Package]
+PackageFolder=c:\Program Files\ReadyProducts
+ProjectFolder=D:\System\ReadyPayStandard
+ServerSideCab=
+File1=c:\Program Files\ReadyProducts\setup.exe
+File2=c:\Program Files\ReadyProducts\Setup.Lst
+File3=c:\Program Files\ReadyProducts\ReadyPay.CAB
+Handler1=PDWizard.FolderDplySubWiz
+Handler2=PDWizard.WebPostDplySubWiz
+
+[Package|ReadyPay Installation|Root]
+SubWizProgID=PDWizard.SetupPkgSubWiz
+BuildFolder=c:\Program Files\ReadyProducts
+
+[Package|ReadyPay Installation|Configure DAO ISAMs]
+Applicable=No
+
+[Package|ReadyPay Installation|Configure DAO ODBC]
+JetWorkspace=
+ODBCDirect=
+
+[Package|ReadyPay Installation|Files Found]
+
+[Package|ReadyPay Installation|Files Released]
+SSCSDK80.DLL=
+u2LBAR.DLL=
+u25TOTAL.DLL=
+u25STORE.DLL=
+p2BBND.DLL=
+p2BBDE.DLL=
+Crystal=
+
+[Package|ReadyPay Installation|Missing Dependency Information]
+C:\Program Files\Xceed Components\Xceed Zip Compression Library\Bin\XceedZip.dll=
+C:\Program Files\Common Files\System\ado\msado21.tlb=
+C:\Program Files\Common Files\Microsoft Shared\DAO\dao360.dll=
+C:\Documents and Settings\Dimantha\Desktop\Instal\OurOcx\PVCalendar.ocx=
+
+[Package|ReadyPay Installation|Out-of-Date Dependency Information]
+C:\Program Files\ProtoView\ActiveXSuite8\pvdtb80.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvdt80.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\PVCalendar.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvCurr.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvxplore8.ocx=
+C:\WINDOWS\system32\Comdlg32.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvMask.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvDateEdit.ocx=
+C:\Program Files\ProtoView\ActiveXSuite8\pvNum.ocx=
+C:\WINDOWS\system32\MSCOMCTL.OCX=
+C:\WINDOWS\system32\MSSTDFMT.DLL=
+C:\Program Files\ProtoView\ActiveXSuite8\PVOutlookBar.ocx=
+C:\WINDOWS\system32\scrrun.dll=
+C:\Program Files\ProtoView\ActiveXSuite8\PVCombo.ocx=
+C:\WINDOWS\system32\richtx32.ocx=
+C:\WINDOWS\system32\tabctl32.ocx=
+
+[Package|ReadyPay Installation|Files Added]
+
+[Package|ReadyPay Installation|Files Removed]
+
+[Package|ReadyPay Installation|Files In Project]
+D:\System\ReadyPayStandard\ReadyPay.exe=Yes
+C:\WINDOWS\system32\msvbvm60.dll=Yes
+C:\WINDOWS\system32\oleaut32.dll=Yes
+C:\WINDOWS\system32\olepro32.dll=Yes
+C:\WINDOWS\system32\asycfilt.dll=Yes
+C:\WINDOWS\system32\stdole2.tlb=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\COMCAT.DLL=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\PVCombo.ocx=Yes
+C:\WINDOWS\system32\scrrun.dll=Yes
+C:\WINDOWS\system32\msvcrt.dll=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\PVOutlookBar.ocx=Yes
+C:\WINDOWS\system32\cpeaut32.dll=Yes
+C:\WINDOWS\system32\crpe32.dll=Yes
+C:\WINDOWS\system32\Implode.dll=Yes
+C:\WINDOWS\system32\Crpaig80.dll=Yes
+C:\WINDOWS\system32\mfc42.dll=Yes
+C:\WINDOWS\Crystal\Crxlat32.dll=Yes
+C:\WINDOWS\system32\p2bdao.dll=Yes
+C:\WINDOWS\Crystal\p2bxbse.dll=Yes
+C:\WINDOWS\system32\p2ctdao.dll=Yes
+C:\WINDOWS\system32\p2irdao.dll=Yes
+C:\WINDOWS\Crystal\p2sifmx.dll=Yes
+C:\WINDOWS\system32\P2smon.dll=Yes
+C:\WINDOWS\system32\p2sodbc.dll=Yes
+C:\WINDOWS\Crystal\p2sora7.dll=Yes
+C:\WINDOWS\Crystal\p2ssql.dll=Yes
+C:\WINDOWS\Crystal\p2ssyb10.dll=Yes
+C:\WINDOWS\Crystal\p2soledb.dll=Yes
+C:\WINDOWS\Crystal\u2ddisk.dll=Yes
+C:\WINDOWS\Crystal\u2dmapi.dll=Yes
+C:\WINDOWS\Crystal\u2dnotes.dll=Yes
+C:\WINDOWS\Crystal\u2dpost.dll=Yes
+C:\WINDOWS\Crystal\u2dvim.dll=Yes
+C:\WINDOWS\Crystal\u2dapp.dll=Yes
+C:\WINDOWS\Crystal\u2fcr.dll=Yes
+C:\WINDOWS\Crystal\u2fhtml.dll=Yes
+C:\WINDOWS\Crystal\u2fodbc.dll=Yes
+C:\WINDOWS\Crystal\u2frec.dll=Yes
+C:\WINDOWS\Crystal\u2frtf.dll=Yes
+C:\WINDOWS\Crystal\u2fsepv.dll=Yes
+C:\WINDOWS\Crystal\u2ftext.dll=Yes
+C:\WINDOWS\Crystal\u2fwks.dll=Yes
+C:\WINDOWS\Crystal\u2fwordw.dll=Yes
+C:\WINDOWS\Crystal\u2fxls.dll=Yes
+C:\WINDOWS\Crystal\u25dts.dll=Yes
+C:\WINDOWS\Crystal\u2l2000.dll=Yes
+C:\WINDOWS\Crystal\u2lcom.dll=Yes
+C:\WINDOWS\Crystal\u2ldts.dll=Yes
+C:\WINDOWS\Crystal\u2lsamp1.dll=Yes
+C:\WINDOWS\Crystal\u252000.dll=Yes
+C:\WINDOWS\system32\MSSTDFMT.DLL=Yes
+C:\Program Files\Common Files\Microsoft Shared\DAO\dao360.dll=Yes
+C:\Program Files\Common Files\Designer\MSDERUN.DLL=Yes
+C:\Program Files\Common Files\System\ado\msado21.tlb=Yes
+C:\WINDOWS\system32\MSCOMCT2.OCX=Yes
+C:\WINDOWS\system32\MSCOMCTL.OCX=Yes
+C:\WINDOWS\system32\Crystl32.OCX=Yes
+C:\WINDOWS\system32\TABCTL32.OCX=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvNum.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvprgbar.ocx=Yes
+C:\WINDOWS\system32\COMCTL32.OCX=Yes
+C:\WINDOWS\system32\RICHTX32.OCX=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\RICHED32.DLL=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvDateEdit.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvMask.ocx=Yes
+C:\WINDOWS\system32\Comdlg32.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvbutton.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvxplore8.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvCurr.ocx=Yes
+C:\WINDOWS\system32\MSMAPI32.OCX=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvText.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvdt80.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvdtb80.ocx=Yes
+C:\Program Files\ProtoView\ActiveXSuite8\pvLine.ocx=Yes
+D:\System\ReadyPayStandard\PayHelp.HLP=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\MDAC_TYP.EXE=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP.EXE=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP1.EXE=Yes
+C:\WINDOWS\system32\VB6STKIT.DLL=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\ST6UNST.EXE=Yes
+C:\Program Files\ReadyTMS\Bin\xceedzip.dll=Yes
+C:\Documents and Settings\Dimantha\Desktop\Instal\OurOcx\PVCalendar.ocx=Yes
+
+[Package|ReadyPay Installation|Configure Registry Files]
+Applicable=No
+
+[Package|ReadyPay Installation|Configure Remote Servers]
+Applicable=No
+
+[Package|ReadyPay Installation|Install Locations]
+D:\System\ReadyPayStandard\ReadyPay.exe=$(AppPath)
+C:\WINDOWS\system32\msvbvm60.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\oleaut32.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\olepro32.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\asycfilt.dll=$(WinSysPathSysFile)
+C:\WINDOWS\system32\stdole2.tlb=$(WinSysPathSysFile)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\COMCAT.DLL=$(WinSysPathSysFile)
+C:\Program Files\ProtoView\ActiveXSuite8\PVCombo.ocx=$(WinSysPath)
+C:\WINDOWS\system32\scrrun.dll=$(WinSysPath)
+C:\WINDOWS\system32\msvcrt.dll=$(WinSysPathSysFile)
+C:\Program Files\ProtoView\ActiveXSuite8\PVOutlookBar.ocx=$(WinSysPath)
+C:\WINDOWS\system32\cpeaut32.dll=$(WinSysPath)
+C:\WINDOWS\system32\crpe32.dll=$(WinSysPath)
+C:\WINDOWS\system32\Implode.dll=$(AppPath)
+C:\WINDOWS\system32\Crpaig80.dll=$(WinSysPath)
+C:\WINDOWS\system32\mfc42.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\Crxlat32.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2bdao.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2bxbse.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2ctdao.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2irdao.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2sifmx.dll=$(WinSysPath)
+C:\WINDOWS\system32\P2smon.dll=$(WinSysPath)
+C:\WINDOWS\system32\p2sodbc.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2sora7.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2ssql.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2ssyb10.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\p2soledb.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2ddisk.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dmapi.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dnotes.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dpost.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dvim.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2dapp.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fcr.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fhtml.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fodbc.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2frec.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2frtf.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fsepv.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2ftext.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fwks.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fwordw.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2fxls.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u25dts.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2l2000.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2lcom.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2ldts.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u2lsamp1.dll=$(WinSysPath)
+C:\WINDOWS\Crystal\u252000.dll=$(WinSysPath)
+C:\WINDOWS\system32\MSSTDFMT.DLL=$(WinSysPath)
+C:\Program Files\Common Files\Microsoft Shared\DAO\dao360.dll=$(WinSysPath)
+C:\Program Files\Common Files\Designer\MSDERUN.DLL=$(CommonFiles)\designer
+C:\Program Files\Common Files\System\ado\msado21.tlb=$(WinSysPath)
+C:\Program Files\Xceed Components\Xceed Zip Compression Library\Bin\XceedZip.dll=$(WinSysPath)
+C:\WINDOWS\system32\MSCOMCT2.OCX=$(WinSysPath)
+C:\WINDOWS\system32\MSCOMCTL.OCX=$(WinSysPath)
+C:\WINDOWS\system32\Crystl32.OCX=$(WinSysPath)
+C:\WINDOWS\system32\TABCTL32.OCX=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvNum.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvprgbar.ocx=$(WinSysPath)
+C:\WINDOWS\system32\COMCTL32.OCX=$(WinSysPath)
+C:\WINDOWS\system32\RICHTX32.OCX=$(WinSysPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\RICHED32.DLL=$(WinSysPathSysFile)
+C:\Program Files\ProtoView\ActiveXSuite8\pvDateEdit.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvMask.ocx=$(WinSysPath)
+C:\WINDOWS\system32\Comdlg32.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvbutton.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvxplore8.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvCurr.ocx=$(WinSysPath)
+C:\WINDOWS\system32\MSMAPI32.OCX=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\PVCalendar.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvText.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvdt80.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvdtb80.ocx=$(WinSysPath)
+C:\Program Files\ProtoView\ActiveXSuite8\pvLine.ocx=$(WinSysPath)
+D:\System\ReadyPayStandard\PayHelp.HLP=$(AppPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\MDAC_TYP.EXE=$(AppPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP.EXE=$(AppPath)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\SETUP1.EXE=$(WinPath)
+C:\WINDOWS\system32\VB6STKIT.DLL=$(WinSysPathSysFile)
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\ST6UNST.EXE=$(WinPath)
+C:\Program Files\ReadyTMS\Bin\xceedzip.dll=$(WinSysPath)
+C:\Documents and Settings\Dimantha\Desktop\Instal\OurOcx\PVCalendar.ocx=$(WinSysPath)
+
+[Package|ReadyPay Installation|Configure Shared Files]
+Applicable=Yes
+D:\System\ReadyPayStandard\ReadyPay.exe=Yes
+C:\WINDOWS\system32\Implode.dll=Yes
+D:\System\ReadyPayStandard\PayHelp.HLP=Yes
+C:\Program Files\Microsoft Visual Studio\VB98\Wizards\PDWizard\Redist\MDAC_TYP.EXE=Yes
+
+[Package|ReadyPay Installation|Distribution]
+Type=single
+Size=
+Title=ReadyPay
+
+[Package|ReadyPay Installation|Package]
+PackageFolder=c:\Program Files\ReadyProducts
+ProjectFolder=D:\System\ReadyPayStandard
+ServerSideCab=
+File1=c:\Program Files\ReadyProducts\setup.exe
+File2=c:\Program Files\ReadyProducts\Setup.Lst
+File3=c:\Program Files\ReadyProducts\ReadyPay.CAB
+Handler1=PDWizard.FolderDplySubWiz
+Handler2=PDWizard.WebPostDplySubWiz
+
+[Package|ReadyPay Installation|IconGroups]
+Group0=ReadyPay
+PrivateGroup0=True
+Parent0=$(Programs)
+
+[Package|ReadyPay Installation|ReadyPay]
+Icon1=ReadyPay.exe
+Title1=ReadyPay
+StartIn1=$(AppPath)
+Key1=Icon1

@@ -1,0 +1,531 @@
+ %% PLEASE DO NOT MODIFY OR DELETE THIS FILE! %% 
+ %% This file contains information about the installation of an application. %% 
+ %% It will be used to automatically remove all application components from your computer if you choose to do so. %% 
+
+
+NOTE: Beginning of the bootstrapper section
+
+CONFIG: Title: "ReadyPay Payroll System"
+
+ACTION: RegKey: "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion", "SharedDLLs"
+
+ACTION: SystemFile: "C:\WINDOWS\system32\VB6STKIT.DLL"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SystemFile: "C:\WINDOWS\system32\olepro32.dll"
+(File currently on disk was already up to date)
+
+ACTION: SystemFile: "C:\WINDOWS\system32\COMCAT.DLL"
+(File currently on disk was already up to date)
+
+ACTION: SystemFile: "C:\WINDOWS\system32\stdole2.tlb"
+(File currently on disk was already up to date)
+
+ACTION: SystemFile: "C:\WINDOWS\system32\asycfilt.dll"
+(File currently on disk was already up to date)
+
+ACTION: SystemFile: "C:\WINDOWS\system32\oleaut32.dll"
+(File currently on disk was already up to date)
+
+ACTION: SystemFile: "C:\WINDOWS\system32\msvbvm60.dll"
+(File currently on disk was already up to date)
+
+ACTION: DllSelfRegister: "C:\WINDOWS\SYSTEM32\olepro32.dll"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\SYSTEM32\COMCAT.DLL"
+
+ACTION: TLBRegister: "C:\WINDOWS\SYSTEM32\stdole2.tlb"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\SYSTEM32\oleaut32.dll"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\SYSTEM32\msvbvm60.dll"
+
+NOTE: End of the bootstrapper section
+
+NOTE: Now spawning the main Setup program 'Setup1.exe'....
+
+ACTION: CreateDir: "C:\Documents and Settings\micro\Start Menu\Programs\ReadyPay Payroll System"
+
+ACTION: PrivateFile: "d:\ReadyPay\PayHelp.HLP"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\ReadyPay.mdb"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\Reports.mdb"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\SpecAccReport.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptTransportMemo.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptTimeInOut.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptT10Report.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptT9Report.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptT9AReport.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptStampSummary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptSNCSub.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptSncQuarterly.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptSncQSub.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptSncMonthly.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptSignatureList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RPTSALARYPARTICULARS.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptPAYEMonthly.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptPAYEBonus.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptPayeAnnual.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptMonthlyPayeContr.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptMonthlyDeptSummary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptMonthlyCompanySummary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptIndividualPay.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptETFMonthly.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptETFBiAnnual.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptEPFETFAsatDate.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptEPFCForm.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptEPFBiAnnual.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptEmpList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptEmpBankDetails.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RPTCTCVOUCHER.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptCompCoinAnalysis.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptCoinAnalysis.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RPTCIRTAXPFLETTER.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RPTCIRESTIMATEDLETTER.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RPTCIRACTUALLETTER.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptCashBankSummary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptBankSummary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptBankSalaryList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptBankSalaryACL.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptBankList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\rptBankLetter.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\RptAnnTaxList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\Rpt40Percent.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\ReptJournalEntry.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\OTListing.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\NoPayListing.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\NegSalary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\LoanSchedule.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\LoanMotorDocs.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\GratuityListing.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\EMPBONUS.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\EdList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\DiskTransfer.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\CTCVOUCHERBODY.RPT"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\CoinAnalysisSummary.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\CashPaymentList.rpt"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\Domino1024768.jpg"
+(File was not found or was an older version -- new file copied)
+
+ACTION: PrivateFile: "d:\ReadyPay\Domino640480.jpg"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\XceedZip.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SystemFile: "C:\WINDOWS\System32\msvcrt.dll"
+(File currently on disk was already up to date)
+
+*** ERROR: C:\WINDOWS\System32\mfc42.dll
+*** ERROR: The destination file in in-use.  Please ensure that all other applications are closed.
+*** ERROR: (User Responded with 'Retry')
+*** DURING THIS ACTION: SharedFile: "C:\WINDOWS\System32\mfc42.dll"
+
+*** ERROR: C:\WINDOWS\System32\mfc42.dll
+*** ERROR: The destination file in in-use.  Please ensure that all other applications are closed.
+*** ERROR: (User Responded with 'Ignore')
+*** DURING THIS ACTION: SharedFile: "C:\WINDOWS\System32\mfc42.dll"
+
+*** ERROR: C:\WINDOWS\System32\mfc42.dll
+*** ERROR: The destination file in in-use.  Please ensure that all other applications are closed.
+*** ERROR: If you ignore a copy error, the file will not be copied.  The application may not function properly as a result.  Do you want to ignore the error?
+*** ERROR: (User Responded with 'No')
+*** DURING THIS ACTION: SharedFile: "C:\WINDOWS\System32\mfc42.dll"
+
+*** ERROR: C:\WINDOWS\System32\mfc42.dll
+*** ERROR: Out of memory trying to copy the file.
+*** ERROR: (User Responded with 'Retry')
+*** DURING THIS ACTION: SharedFile: "C:\WINDOWS\System32\mfc42.dll"
+
+*** ERROR: C:\WINDOWS\System32\mfc42.dll
+*** ERROR: Out of memory trying to copy the file.
+*** ERROR: (User Responded with 'Ignore')
+*** DURING THIS ACTION: SharedFile: "C:\WINDOWS\System32\mfc42.dll"
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvLine.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvdtb80.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvdt80.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvText.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\PVCalendar.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\nslock15vb6.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\MSMAPI32.OCX"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvCurr.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvxplore8.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvbutton.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\Comdlg32.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvMask.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvDateEdit.ocx"
+(File was not found or was an older version -- new file copied)
+
+NOTE: The file 'RICHED32.DLL' was not copied because it is intended for use under Windows 95 only.  It is not needed under Windows NT 3.51 or 4.0.
+
+ACTION: SharedFile: "C:\WINDOWS\System32\RICHTX32.OCX"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\Comctl32.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvprgbar.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\pvNum.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\TABCTL32.OCX"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u252000.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2lsamp1.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2ldts.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2lcom.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2l2000.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u25dts.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fxls.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fwordw.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fwks.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2ftext.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fsepv.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2frtf.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2frec.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fodbc.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fhtml.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2fcr.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2dapp.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2dvim.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2dpost.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2dnotes.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2dmapi.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\u2ddisk.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2soledb.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2ssyb10.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2ssql.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2sora7.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2sodbc.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\P2smon.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2sifmx.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2irdao.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2ctdao.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2bxbse.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\p2bdao.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\Crxlat32.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\Crpaig80.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "d:\ReadyPay\Implode.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\crpe32.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\Crystl32.OCX"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\Mscomctl.ocx"
+(File currently on disk was already up to date)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\MSCOMCT2.OCX"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\msado21.tlb"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\Program Files\Common Files\designer\MSDERUN.DLL"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\dao360.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\MSSTDFMT.DLL"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\cpeaut32.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\PVOutlookBar.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\scrrun.dll"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "C:\WINDOWS\System32\PVCombo.ocx"
+(File was not found or was an older version -- new file copied)
+
+ACTION: SharedFile: "d:\ReadyPay\ReadyPay.exe"
+(File was not found or was an older version -- new file copied)
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\XceedZip.dll"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvLine.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvdtb80.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvdt80.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvText.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\PVCalendar.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\nslock15vb6.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\MSMAPI32.OCX"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvCurr.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvxplore8.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvbutton.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\Comdlg32.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvMask.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvDateEdit.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\RICHTX32.OCX"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\Comctl32.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvprgbar.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\pvNum.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\TABCTL32.OCX"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\Crystl32.OCX"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\Mscomctl.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\MSCOMCT2.OCX"
+
+*** ERROR: No entrypoint for DllRegisterServer() was found in 'C:\WINDOWS\System32\msado21.tlb'
+*** DURING THIS ACTION: DllSelfRegister: "C:\WINDOWS\System32\msado21.tlb"
+
+*** ERROR: An error occurred while registering the file 'C:\WINDOWS\System32\msado21.tlb'
+*** ERROR: (User Responded with 'Ignore')
+*** DURING THIS ACTION: DllSelfRegister: "C:\WINDOWS\System32\msado21.tlb"
+
+ACTION: DllSelfRegister: "C:\Program Files\Common Files\designer\MSDERUN.DLL"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\dao360.dll"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\MSSTDFMT.DLL"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\cpeaut32.dll"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\PVOutlookBar.ocx"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\scrrun.dll"
+
+ACTION: DllSelfRegister: "C:\WINDOWS\System32\PVCombo.ocx"
+
+ACTION: ShellLink: "ReadyPay Payroll System", "ReadyPay Payroll System"
+
+ACTION: RegKey: "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion", "App Paths\ReadyPay.exe"
+
+ACTION: RegValue: "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\ReadyPay.exe", ""
+
