@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.mdb filter=lfs diff=lfs merge=lfs -text
+*.mdb.topi filter=lfs diff=lfs merge=lfs -text

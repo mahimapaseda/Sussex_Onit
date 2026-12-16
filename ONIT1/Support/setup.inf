@@ -1,0 +1,125 @@
+;*** BEGIN **********************************************************
+;**                                                                **
+;** Automatically generated on: Mon Jul 07 10:36:00 2008           **
+;**                                                                **
+;** MakeCAB Version: (32) 1.00.0600 (11/22/96)                     **
+;**                                                                **
+;*** BEGIN **********************************************************
+[disk list]
+1,Disk 1
+[cabinet list]
+1,1,ReadyStaff.CAB
+[file list]
+1,0,Setup.Lst,12242
+1,0,setup.exe,140800
+1,1,ReadyStaff.exe,10096640
+1,1,msvbvm60.dll,1392671
+1,1,oleaut32.dll,549376
+1,1,olepro32.dll,83456
+1,1,asycfilt.dll,65024
+1,1,stdole2.tlb,16896
+1,1,COMCAT.DLL,22288
+1,1,PVCombo.ocx,516984
+1,1,scrrun.dll,151552
+1,1,msvcrt.dll,343040
+1,1,PVOutlookBar.ocx,213880
+1,1,cpeaut32.dll,442368
+1,1,crpe32.dll,5337088
+1,1,Implode.dll,17920
+1,1,Crpaig80.dll,618496
+1,1,mfc42.dll,1028096
+1,1,Crxlat32.dll,24576
+1,1,P2bbnd.dll,23040
+1,1,p2bdao.dll,94208
+1,1,p2bxbse.dll,212992
+1,1,p2ctdao.dll,53248
+1,1,p2irdao.dll,61440
+1,1,p2sifmx.dll,163840
+1,1,P2smon.dll,147456
+1,1,p2sodbc.dll,270336
+1,1,p2sora7.dll,167936
+1,1,p2ssql.dll,163904
+1,1,p2ssyb10.dll,155648
+1,1,p2soledb.dll,196608
+1,1,u2ddisk.dll,28672
+1,1,u2dmapi.dll,40960
+1,1,u2dnotes.dll,53248
+1,1,u2dpost.dll,49152
+1,1,u2dvim.dll,57344
+1,1,u2dapp.dll,28672
+1,1,u2fcr.dll,28672
+1,1,u2fhtml.dll,32768
+1,1,u2fodbc.dll,49152
+1,1,u2frec.dll,36864
+1,1,u2frtf.dll,122880
+1,1,u2fsepv.dll,36864
+1,1,u2ftext.dll,81920
+1,1,u2fwks.dll,40960
+1,1,u2fwordw.dll,106496
+1,1,u2fxls.dll,208896
+1,1,u25dts.dll,24576
+1,1,u2l2000.dll,24576
+1,1,u2lcom.dll,45056
+1,1,u2ldts.dll,24576
+1,1,u2lsamp1.dll,24576
+1,1,u252000.dll,24576
+1,1,MSSTDFMT.DLL,118784
+1,1,MSDERUN.DLL,137216
+1,1,sqldmo.dll,4194368
+1,1,PVList.ocx,516976
+1,1,Dao2535.tlb,73184
+1,1,DAO350.DLL,570128
+1,1,MSJET35.DLL,1045776
+1,1,MSJTER35.DLL,24848
+1,1,MSJINT35.DLL,123664
+1,1,vbajet32.dll,30749
+1,1,expsrv.dll,380957
+1,1,MSRD2X35.DLL,252176
+1,1,MSREPL35.DLL,407312
+1,1,MSVCRT40.DLL,326656
+1,1,VB5DB.DLL,89360
+1,1,PVTaskPad.ocx,488328
+1,1,craxddt.dll,8880128
+1,1,craxdrt.dll,5550080
+1,1,crviewer.dll,509328
+1,1,msado26.tlb,81920
+1,1,MSWORD.OLB,665144
+1,1,MSCOMCT2.OCX,644400
+1,1,MSCOMCTL.OCX,1077336
+1,1,Crystl32.OCX,847324
+1,1,TABCTL32.OCX,209192
+1,1,pvNum.ocx,131968
+1,1,pvprgbar.ocx,70520
+1,1,COMCTL32.OCX,609584
+1,1,RICHTX32.OCX,203576
+1,1,RICHED32.DLL,174352
+1,1,pvDateEdit.ocx,115576
+1,1,pvMask.ocx,99192
+1,1,Comdlg32.ocx,140288
+1,1,pvbutton.ocx,90992
+1,1,pvxplore8.ocx,455520
+1,1,pvCurr.ocx,127864
+1,1,MSMAPI32.OCX,137000
+1,1,PVCalendar.ocx,234376
+1,1,pvText.ocx,58224
+1,1,pvdt80.ocx,684896
+1,1,pvdtb80.ocx,652128
+1,1,pvTime.ocx,111480
+1,1,MSMASK32.OCX,166200
+1,1,pvtreex.ocx,291680
+1,1,PVDayView8.ocx,304008
+1,1,pvFntSel.ocx,82816
+1,1,MSDATGRD.OCX,260920
+1,1,Header.ocx,32768
+1,1,MenuHeader.ocx,45056
+1,1,THREED32.OCX,200704
+1,1,MFC40.DLL,921872
+1,1,MDAC_TYP.EXE,8124720
+1,1,SETUP1.EXE,286720
+1,1,VB6STKIT.DLL,102912
+1,1,ST6UNST.EXE,73216
+;*** END ************************************************************
+;**                                                                **
+;** Automatically generated on: Mon Jul 07 10:36:00 2008           **
+;**                                                                **
+;*** END ************************************************************
