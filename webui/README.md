@@ -30,7 +30,7 @@ npm run test:e2e                 # smoke + accessibility tests (builds and serve
 
 | Area | Screens |
 |---|---|
-| Shell | Login, company switcher (searchable), always-set month picker, sidebar grouped like the old menus, `Ctrl+K` command palette, `?` help, light/dark theme |
+| Shell | Same arrangement as the old window so current users feel at home: menu bar (Setup, Postings, Process, Reports, View / Edit, Tools, Help), Company and Month & Year row, and a left **Shortcuts** strip (Company, Employee, Loans, Nopay, Overtime, Reports, Exit). Also login, searchable company switcher, always-set month, `Ctrl+K` command palette, `?` help, light/dark theme |
 | Dashboard | Month checklist (Postings, Process, Reports, Month End) with confirm dialogs; Month End needs typing `MONTH END`; key figures |
 | Employees | Sortable and filterable list, 5-step add/edit form with inline validation and a safe Cancel that never quits the app |
 | Postings | Tabs: Earnings and deductions, Overtime, No pay, Loans, Increments; editable grid, batch total vs entered total, "set up codes" empty states |

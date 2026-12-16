@@ -2,6 +2,11 @@ import {
   Banknote,
   Building2,
   CalendarClock,
+  CalendarOff,
+  Clock,
+  HandCoins,
+  LogOut,
+  UserRound,
   FileBarChart,
   Landmark,
   LayoutDashboard,
@@ -52,3 +57,81 @@ export const navGroups: NavGroup[] = [
 ];
 
 export const allNavItems = navGroups.flatMap((g) => g.items);
+
+/* ------------------------------------------------------------------------- *
+ * Same arrangement as the old ONIT PMS window: a menu bar
+ * (Setup, Postings, Process, Reports, View/Edit, Tools, Help) and a
+ * "Shortcuts" strip (Company, Employee, Loans, Nopay, Overtime, Reports, Exit).
+ * ------------------------------------------------------------------------- */
+
+export type MenuEntry =
+  | { label: string; href: string; hint?: string }
+  | { label: string; action: "palette" | "help"; hint?: string };
+export type MenuDef = { label: string; entries: MenuEntry[] };
+
+export const menus: MenuDef[] = [
+  {
+    label: "Setup",
+    entries: [
+      { label: "Company", href: "/setup/company" },
+      { label: "Earnings and deductions", href: "/setup/codes" },
+      { label: "Banks", href: "/setup/banks" },
+      { label: "Departments", href: "/setup/departments" },
+      { label: "Grades", href: "/setup/grades" },
+      { label: "Cost centres", href: "/setup/cost-centres" },
+      { label: "Payslip order", href: "/setup/payslip-order" },
+    ],
+  },
+  {
+    label: "Postings",
+    entries: [
+      { label: "Earnings and deductions", href: "/postings?tab=earnings" },
+      { label: "Overtime", href: "/postings?tab=overtime" },
+      { label: "No pay", href: "/postings?tab=nopay" },
+      { label: "Loans", href: "/postings?tab=loans" },
+      { label: "Increments", href: "/postings?tab=increments" },
+    ],
+  },
+  {
+    label: "Process",
+    entries: [{ label: "Month checklist (process and month end)", href: "/" }],
+  },
+  {
+    label: "Reports",
+    entries: [
+      { label: "All reports", href: "/reports" },
+      { label: "Payroll Register", href: "/reports/payroll-register" },
+      { label: "Pay Slips", href: "/reports/pay-slips" },
+      { label: "Bank Salary Listing", href: "/reports/bank-salary-listing" },
+      { label: "EPF Monthly Report", href: "/reports/epf-monthly" },
+      { label: "ETF Monthly Report", href: "/reports/etf-monthly" },
+    ],
+  },
+  {
+    label: "View / Edit",
+    entries: [
+      { label: "Employees", href: "/employees" },
+      { label: "Add employee", href: "/employees/new" },
+    ],
+  },
+  {
+    label: "Tools",
+    entries: [{ label: "Search everything", action: "palette", hint: "Ctrl K" }],
+  },
+  {
+    label: "Help",
+    entries: [{ label: "Help and shortcuts", action: "help", hint: "?" }],
+  },
+];
+
+export type Shortcut = { label: string; href?: string; icon: LucideIcon; exit?: boolean };
+
+export const shortcuts: Shortcut[] = [
+  { label: "Company", href: "/setup/company", icon: Building2 },
+  { label: "Employee", href: "/employees", icon: UserRound },
+  { label: "Loans", href: "/postings?tab=loans", icon: HandCoins },
+  { label: "Nopay", href: "/postings?tab=nopay", icon: CalendarOff },
+  { label: "Overtime", href: "/postings?tab=overtime", icon: Clock },
+  { label: "Reports", href: "/reports", icon: FileBarChart },
+  { label: "Exit", icon: LogOut, exit: true },
+];

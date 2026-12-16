@@ -11,7 +11,8 @@ import { useStore, type Increment, type Loan, type NoPay } from "@/lib/store";
 import { cn, money } from "@/lib/utils";
 import { CircleAlert, Lock, Plus, Save, Tags } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 
 const tabs = [
   { id: "earnings", label: "Earnings and deductions" },
@@ -22,8 +23,20 @@ const tabs = [
 ];
 
 export default function PostingsPage() {
+  return (
+    <Suspense fallback={null}>
+      <PostingsView />
+    </Suspense>
+  );
+}
+
+function PostingsView() {
   const { company, period, periodState } = useStore();
-  const [tab, setTab] = useState("earnings");
+  const router = useRouter();
+  // the tab lives in the URL so the menu and the Shortcuts strip can open it directly
+  const param = useSearchParams().get("tab");
+  const tab = tabs.some((t) => t.id === param) ? (param as string) : "earnings";
+  const setTab = (id: string) => router.replace(`/postings?tab=${id}`);
   const locked = periodState.closed;
 
   return (

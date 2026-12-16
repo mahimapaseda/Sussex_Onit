@@ -88,6 +88,52 @@ test("setup: add a department with validation", async ({ page }) => {
   await expect(page.getByRole("cell", { name: "HR", exact: true })).toBeVisible();
 });
 
+test("menu bar works like the old one: mouse and keyboard", async ({ page }) => {
+  await login(page);
+  const bar = page.getByRole("menubar", { name: "Main menu" });
+  for (const m of ["Setup", "Postings", "Process", "Reports", "View / Edit", "Tools", "Help"]) {
+    await expect(bar.getByRole("menuitem", { name: m, exact: true })).toBeVisible();
+  }
+  await bar.getByRole("menuitem", { name: "Setup", exact: true }).click();
+  await page.getByRole("menu", { name: "Setup" }).getByRole("menuitem", { name: "Banks" }).click();
+  await expect(page).toHaveURL(/\/setup\/banks/);
+
+  await bar.getByRole("menuitem", { name: "Postings", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Loans", exact: true }).click();
+  await expect(page).toHaveURL(/tab=loans/);
+  await expect(page.getByRole("tab", { name: "Loans" })).toHaveAttribute("aria-selected", "true");
+
+  // keyboard: open with Down arrow, move with arrows, Escape closes
+  await bar.getByRole("menuitem", { name: "Reports", exact: true }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "All reports" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Payroll Register" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toBeHidden();
+});
+
+test("shortcuts strip: icons open the same screens as before, Exit signs out", async ({ page }) => {
+  await login(page);
+  const strip = page.getByRole("navigation", { name: "Shortcuts", exact: true });
+  for (const s of ["Company", "Employee", "Loans", "Nopay", "Overtime", "Reports", "Exit"]) {
+    await expect(strip.getByText(s, { exact: true })).toBeVisible();
+  }
+  await strip.getByRole("link", { name: "Nopay" }).click();
+  await expect(page.getByRole("tab", { name: "No pay" })).toHaveAttribute("aria-selected", "true");
+  await strip.getByRole("link", { name: "Employee" }).click();
+  await expect(page).toHaveURL(/\/employees$/);
+  await strip.getByRole("button", { name: "Exit" }).click();
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("axe passes with a menu open", async ({ page }) => {
+  await login(page);
+  await page.getByRole("menuitem", { name: "Setup", exact: true }).click();
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+});
+
 test("command palette opens with Ctrl+K", async ({ page }) => {
   await login(page);
   await page.keyboard.press("Control+k");

@@ -1,17 +1,18 @@
 "use client";
 
-import { navGroups } from "@/lib/nav";
-import { useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/misc";
-import { CircleHelp, LogOut, Menu, Search, X } from "lucide-react";
+import { navGroups, shortcuts } from "@/lib/nav";
+import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { CircleHelp, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { CommandPalette } from "./command-palette";
 import { CompanySwitcher } from "./company-switcher";
+import { MenuBar } from "./menu-bar";
 import { PeriodPicker } from "./period-picker";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -19,6 +20,49 @@ function isActive(href: string, path: string) {
   if (href === "/") return path === "/";
   if (href === "/employees") return path === "/employees" || (path.startsWith("/employees/") && path !== "/employees/new");
   return path === href || path.startsWith(href + "/");
+}
+
+/** Shortcut is "current" when its page (and, for postings, its tab) is open. */
+function shortcutActive(href: string, path: string, tab: string | null) {
+  const [p, q] = href.split("?");
+  if (p === "/postings") return path === "/postings" && (q ? q === `tab=${tab ?? "earnings"}` : true);
+  return isActive(p, path);
+}
+
+function ShortcutItems({ layout, onExit }: { layout: "rail" | "strip"; onExit: () => void }) {
+  const path = usePathname();
+  const tab = useSearchParams().get("tab");
+  return (
+    <ul className={cn(layout === "rail" ? "flex flex-col gap-1" : "flex gap-1")}>
+      {shortcuts.map((s) => {
+        const active = s.href ? shortcutActive(s.href, path, tab) : false;
+        const inner = (
+          <>
+            <s.icon aria-hidden className="size-7 shrink-0" strokeWidth={1.75} />
+            <span className="text-xs font-bold">{s.label}</span>
+          </>
+        );
+        const cls = cn(
+          "flex flex-col items-center gap-1 rounded px-2 py-2.5 text-center hover:bg-brand-soft hover:text-brand-soft-fg",
+          layout === "rail" ? "w-full" : "min-w-[4.5rem]",
+          active ? "bg-brand-soft text-brand-soft-fg" : "text-brand",
+        );
+        return (
+          <li key={s.label}>
+            {s.href ? (
+              <Link href={s.href} aria-current={active ? "page" : undefined} className={cls}>
+                {inner}
+              </Link>
+            ) : (
+              <button type="button" onClick={onExit} className={cn(cls, "w-full")}>
+                {inner}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -63,7 +107,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const nav = (
+  function exit() {
+    signOut();
+    router.replace("/login");
+  }
+
+  // full navigation for small screens (the menu bar needs room)
+  const drawerNav = (
     <nav aria-label="Main" className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
       {navGroups.map((g) => (
         <div key={g.label}>
@@ -93,83 +143,94 @@ export function AppShell({ children }: { children: ReactNode }) {
     </nav>
   );
 
-  const brand = (
-    <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-      <span aria-hidden className="flex size-9 items-center justify-center rounded bg-white text-sm font-bold text-[#0f6b5c]">
-        ON
-      </span>
-      <div className="leading-tight">
-        <p className="text-sm font-semibold text-side-fg">ONIT PMS</p>
-        <p className="text-xs text-side-muted">Payroll</p>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only z-50 rounded bg-brand px-3 py-2 text-brand-fg focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Skip to main content
       </a>
-
-      {/* desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-side lg:flex">
-        {brand}
-        {nav}
-        <div className="border-t border-white/10 p-3 text-xs text-side-muted">Prototype - demo data only</div>
-      </aside>
 
       {/* mobile drawer */}
       {drawer && (
         <div className="no-print fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} aria-hidden />
           <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-side shadow-xl" aria-label="Navigation drawer">
-            <div className="flex items-center justify-between pr-2">
-              {brand}
+            <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
+              <span className="font-semibold text-side-fg">ONIT PMS</span>
               <Button variant="ghost" onClick={() => setDrawer(false)} aria-label="Close menu" className="px-2.5 text-side-fg hover:bg-white/10">
                 <X aria-hidden className="size-5" />
               </Button>
             </div>
-            {nav}
+            {drawerNav}
           </aside>
         </div>
       )}
 
-      <div className="lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2.5 sm:px-6">
+      <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
+        {/* row 1: menu bar */}
+        <div className="flex items-center gap-2 border-b border-line px-2 py-1 sm:px-3">
           <Button variant="ghost" className="px-2.5 lg:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
             <Menu aria-hidden className="size-5" />
           </Button>
-          <CompanySwitcher />
-          <PeriodPicker />
-          {periodState.closed && <Badge tone="warn">Period closed</Badge>}
+          <Link href="/" className="rounded px-2 text-sm font-bold text-brand">
+            ONIT PMS
+          </Link>
+          <div className="hidden lg:block">
+            <MenuBar
+              onAction={(a) => {
+                if (a === "palette") setPalette(true);
+                else setHelp(true);
+              }}
+            />
+          </div>
           <div className="ml-auto flex items-center gap-1">
-            <Button variant="secondary" onClick={() => setPalette(true)} className="gap-2" aria-label="Search (Ctrl+K)">
+            <Button variant="ghost" onClick={() => setPalette(true)} className="gap-2" aria-label="Search (Ctrl+K)">
               <Search aria-hidden className="size-4" />
-              <span className="hidden md:inline">Search</span>
               <kbd className="hidden rounded border border-line px-1.5 text-xs text-muted md:inline">Ctrl K</kbd>
             </Button>
             <Button variant="ghost" className="px-2.5" onClick={() => setHelp(true)} aria-label="Help and shortcuts">
               <CircleHelp aria-hidden className="size-5" />
             </Button>
             <ThemeToggle />
-            <Button
-              variant="ghost"
-              onClick={() => {
-                signOut();
-                router.replace("/login");
-              }}
-              className="gap-2"
-              aria-label={`Sign out ${user}`}
-            >
-              <LogOut aria-hidden className="size-4" />
-              <span className="hidden lg:inline">{user}</span>
-            </Button>
+            <span className="hidden px-2 text-sm text-muted md:inline">User: {user}</span>
           </div>
-        </header>
+        </div>
 
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
-          {children}
-        </main>
+        {/* row 2: company and month, as in the old window */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-4">
+          <span className="text-sm font-bold text-brand" aria-hidden>
+            Company
+          </span>
+          <CompanySwitcher />
+          <span className="ml-2 text-sm font-bold text-brand" aria-hidden>
+            Month &amp; Year
+          </span>
+          <PeriodPicker />
+          {periodState.closed && <Badge tone="warn">Period closed</Badge>}
+        </div>
+      </header>
+
+      <div className="flex flex-1">
+        {/* shortcuts rail, like the old window */}
+        <nav aria-label="Shortcuts" className="no-print hidden w-24 shrink-0 border-r border-line bg-surface-2 lg:block">
+          <div className="sticky top-28 p-2">
+            <p className="mb-2 rounded border border-line bg-surface py-1 text-center text-xs font-bold">Shortcuts</p>
+            <Suspense fallback={null}>
+              <ShortcutItems layout="rail" onExit={exit} />
+            </Suspense>
+          </div>
+        </nav>
+
+        <div className="min-w-0 flex-1">
+          {/* same shortcuts as a strip on small screens */}
+          <nav aria-label="Shortcuts (small screens)" className="no-print overflow-x-auto border-b border-line bg-surface-2 p-1.5 lg:hidden">
+            <Suspense fallback={null}>
+              <ShortcutItems layout="strip" onExit={exit} />
+            </Suspense>
+          </nav>
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+            {children}
+          </main>
+        </div>
       </div>
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
@@ -177,11 +238,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <dl className="space-y-3 text-sm">
           <div className="flex justify-between gap-4"><dt>Search everything</dt><dd><kbd className="rounded border border-line px-1.5">Ctrl</kbd> + <kbd className="rounded border border-line px-1.5">K</kbd></dd></div>
           <div className="flex justify-between gap-4"><dt>This help</dt><dd><kbd className="rounded border border-line px-1.5">?</kbd></dd></div>
-          <div className="flex justify-between gap-4"><dt>Close a dialog</dt><dd><kbd className="rounded border border-line px-1.5">Esc</kbd></dd></div>
-          <div className="flex justify-between gap-4"><dt>Move between tabs</dt><dd><kbd className="rounded border border-line px-1.5">Left</kbd> <kbd className="rounded border border-line px-1.5">Right</kbd></dd></div>
+          <div className="flex justify-between gap-4"><dt>Close a dialog or menu</dt><dd><kbd className="rounded border border-line px-1.5">Esc</kbd></dd></div>
+          <div className="flex justify-between gap-4"><dt>Move between menus</dt><dd><kbd className="rounded border border-line px-1.5">Left</kbd> <kbd className="rounded border border-line px-1.5">Right</kbd></dd></div>
         </dl>
         <p className="mt-4 text-sm text-muted">
-          This is a design prototype. All people, salaries and bank accounts are invented, and nothing is saved when you reload the page.
+          The menus and the Shortcuts strip are arranged like the old ONIT PMS window. This is a design prototype: all people, salaries and bank accounts are invented, and nothing is saved when you reload the page.
         </p>
       </Dialog>
     </div>
