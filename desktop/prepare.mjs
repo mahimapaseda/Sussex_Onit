@@ -2,7 +2,7 @@
 //   server/  - Next.js standalone production build (runs on Electron's own Node, which has node:sqlite)
 //   seed/payroll.db - snapshot of the full migrated payroll database (first run copies it to the user's data folder)
 // Usage: node prepare.mjs   (env PAYROLL_SRC_DB overrides the source database; SKIP_BUILD=1 skips `next build`)
-import { cpSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,7 @@ import { DatabaseSync } from "node:sqlite";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const web = path.resolve(here, "..", "webui");
 const out = path.join(here, "build-resources");
+const pkg = JSON.parse(readFileSync(path.join(here, "package.json"), "utf8"));
 
 if (!process.env.SKIP_BUILD) {
   console.log("Building web app...");
@@ -42,4 +43,5 @@ const ic = snap.prepare("PRAGMA integrity_check").get();
 if (ic.integrity_check !== "ok") throw new Error("Integrity check failed");
 snap.exec("VACUUM");
 snap.close();
-console.log("Seed database ready:", (statSync(dst).size / 1048576).toFixed(1), "MB");
+writeFileSync(path.join(out, "seed", "seed-version.txt"), String(pkg.version) + "\n", "utf8");
+console.log("Seed database ready:", (statSync(dst).size / 1048576).toFixed(1), "MB", "version", pkg.version);

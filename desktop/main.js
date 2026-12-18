@@ -10,7 +10,33 @@ let win = null;
 
 const resDir = app.isPackaged ? process.resourcesPath : path.join(__dirname, "build-resources");
 const serverDir = path.join(resDir, "server");
-const seedDb = path.join(resDir, "seed", "payroll.db");
+const seedDir = path.join(resDir, "seed");
+const seedDb = path.join(seedDir, "payroll.db");
+const seedVersionFile = path.join(seedDir, "seed-version.txt");
+
+function readVersion(filePath) {
+  try {
+    return fs.readFileSync(filePath, "utf8").trim();
+  } catch {
+    return "";
+  }
+}
+
+/** Compare dotted versions like 2.0.6 > 2.0.5. Empty/invalid sorts as oldest. */
+function versionNewer(a, b) {
+  if (!a) return false;
+  if (!b) return true;
+  const pa = a.split(".").map((x) => parseInt(x, 10) || 0);
+  const pb = b.split(".").map((x) => parseInt(x, 10) || 0);
+  const n = Math.max(pa.length, pb.length);
+  for (let i = 0; i < n; i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da > db) return true;
+    if (da < db) return false;
+  }
+  return false;
+}
 
 const SPLASH =
   "data:text/html;charset=utf-8," +
@@ -64,12 +90,41 @@ async function ensureDatabase() {
   const dataDir = path.join(app.getPath("userData"), "data");
   fs.mkdirSync(dataDir, { recursive: true });
   const dbPath = path.join(dataDir, "payroll.db");
-  if (!fs.existsSync(dbPath)) {
-    if (!fs.existsSync(seedDb)) throw new Error("Bundled database not found: " + seedDb);
-    // copy to a temp name first so an interrupted copy never leaves a half database behind
+  const localVersionPath = path.join(dataDir, "seed-version.txt");
+  if (!fs.existsSync(seedDb)) throw new Error("Bundled database not found: " + seedDb);
+
+  const bundledVersion = readVersion(seedVersionFile) || app.getVersion();
+  const localVersion = readVersion(localVersionPath);
+  const missing = !fs.existsSync(dbPath);
+  // Upgrade path: older installs kept a first-run DB forever. Refresh when the
+  // installer ships a newer seed (e.g. remigrated ReadyPay history).
+  const needsRefresh = missing || versionNewer(bundledVersion, localVersion);
+
+  if (needsRefresh) {
+    if (!missing) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const backup = path.join(dataDir, `payroll.db.bak-${stamp}`);
+      try {
+        await fs.promises.rename(dbPath, backup);
+      } catch {
+        await fs.promises.copyFile(dbPath, backup);
+        await fs.promises.unlink(dbPath);
+      }
+      // Keep only the latest backup to avoid filling AppData.
+      for (const name of await fs.promises.readdir(dataDir)) {
+        if (name.startsWith("payroll.db.bak-") && path.join(dataDir, name) !== backup) {
+          try {
+            await fs.promises.unlink(path.join(dataDir, name));
+          } catch {
+            /* ignore */
+          }
+        }
+      }
+    }
     const tmp = dbPath + ".partial";
     await fs.promises.copyFile(seedDb, tmp);
     await fs.promises.rename(tmp, dbPath);
+    await fs.promises.writeFile(localVersionPath, bundledVersion + "\n", "utf8");
   }
   return dbPath;
 }
