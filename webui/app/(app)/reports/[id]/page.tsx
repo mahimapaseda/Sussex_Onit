@@ -6,6 +6,7 @@ import { Card, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { months, reports } from "@/lib/demo-data";
 import { buildReport, reportRecordCount, type Filters, type ReportOutput, type YearLedgerBundle } from "@/lib/report-builder";
+import { paidMonthEmployees } from "@/lib/paid-month";
 import { useStore } from "@/lib/store";
 import { cn, downloadExcel, money } from "@/lib/utils";
 import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, FileSearch, Printer, Settings2, Star } from "lucide-react";
@@ -51,6 +52,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     loadPeriodHistory,
     processedPayslips,
     period,
+    periodState,
     favourites,
     toggleFavourite,
   } = store;
@@ -107,14 +109,31 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
   }
 
   const selectedPeriodKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const shellPeriodKey = `${period.year}-${String(period.month + 1).padStart(2, "0")}`;
   const periodSlips = processedPayslips[`${company.id}|${selectedPeriodKey}`] ?? {};
-  // Include resigned staff who still have a stored historical slip for this period.
-  const reportEmployees = companyEmployees.filter(
-    (e) => e.status !== "Resigned" || periodSlips[e.id],
-  );
+  let { employees: reportEmployees, noPayrollHistory, paidMonthRoster } = paidMonthEmployees({
+    reportId: report.id,
+    companyEmployees,
+    periodSlips,
+    selectedPeriodKey,
+    shellPeriodKey,
+    periodClosed: selectedPeriodKey === shellPeriodKey ? periodState.closed : true,
+  });
+  // Annual EPF/ETF/tax can use year ledgers even when that single month has no TRNSALA row.
+  if (noPayrollHistory && YEAR_LEDGER_REPORTS.has(report.id) && yearLedgers) {
+    const ledgerIds = new Set([
+      ...(yearLedgers.epfEtf ?? []).map((r) => r.empId),
+      ...(yearLedgers.tax ?? []).map((r) => r.empId),
+    ]);
+    if (ledgerIds.size > 0) {
+      reportEmployees = companyEmployees.filter((e) => ledgerIds.has(e.id));
+      noPayrollHistory = false;
+      paidMonthRoster = true;
+    }
+  }
   const periodNopay = nopay.filter((n) => n.periodKey === selectedPeriodKey);
   const out: ReportOutput | null =
-    applied && !missing
+    applied && !missing && !noPayrollHistory
       ? buildReport({
           report,
           company,
@@ -129,6 +148,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
           filters: applied.f,
           periodKey: selectedPeriodKey,
           yearLedgers: yearLedgers,
+          paidMonthRoster,
         })
       : null;
   const count = out ? reportRecordCount(out) : 0;
@@ -167,7 +187,28 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="order-2 min-w-0 lg:order-1">
-          <Preview report={report} out={out} applied={applied} count={count} missing={missing} page={page} setPage={setPage} companyId={company.id} periodKey={selectedPeriodKey} companyName={company.name} noEmployees={companyEmployees.length === 0} onReset={() => { setDraft(defaultFilters); setApplied(null); }} onPrint={() => window.print()} onExport={exportExcel} hasError={!!error} />
+          <Preview
+            report={report}
+            out={out}
+            applied={applied}
+            count={count}
+            missing={missing}
+            noPayrollHistory={applied ? noPayrollHistory : false}
+            page={page}
+            setPage={setPage}
+            companyId={company.id}
+            periodKey={selectedPeriodKey}
+            companyName={company.name}
+            companyCode={company.code}
+            noEmployees={companyEmployees.length === 0}
+            onReset={() => {
+              setDraft(defaultFilters);
+              setApplied(null);
+            }}
+            onPrint={() => window.print()}
+            onExport={exportExcel}
+            hasError={!!error}
+          />
         </div>
 
         <aside aria-label="Report filters" className="no-print order-1 lg:order-2">
@@ -253,11 +294,13 @@ function Preview({
   applied,
   count,
   missing,
+  noPayrollHistory,
   page,
   setPage,
   companyId,
   periodKey,
   companyName,
+  companyCode,
   noEmployees,
   onReset,
   onPrint,
@@ -269,11 +312,13 @@ function Preview({
   applied: { f: Filters; label: string } | null;
   count: number;
   missing: { text: string; cta: string; href: string } | null;
+  noPayrollHistory: boolean;
   page: number;
   setPage: (n: number) => void;
   companyId: string;
   periodKey: string;
   companyName: string;
+  companyCode: string;
   noEmployees: boolean;
   onReset: () => void;
   onPrint: () => void;
@@ -299,6 +344,17 @@ function Preview({
     return (
       <Card>
         <EmptyState icon={FileSearch} title="This company has no employees" description="Add employees first, then reports will have data." action={<Link href="/employees/new"><Button variant="primary">Add employee</Button></Link>} />
+      </Card>
+    );
+  if (applied && noPayrollHistory)
+    return (
+      <Card>
+        <EmptyState
+          icon={CircleAlert}
+          title="No payroll history for this company/month"
+          description={`There is no ReadyPay payroll (TRNSALA) for ${companyCode} / ${periodKey} in the database. The old system only listed employees paid that month — Sussex PMS will not invent figures from today's Active staff. Import a newer Readypay.mdb if this month should exist.`}
+          action={<Button onClick={onReset}>Reset filters</Button>}
+        />
       </Card>
     );
   if (!applied || !out)

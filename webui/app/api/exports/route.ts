@@ -27,23 +27,22 @@ export async function GET(req: Request) {
     ...history.payslips,
   };
 
-  const activeEmps = snap.employees.filter(
-    (e) => e.companyId === company.id && (e.status !== "Resigned" || storedSlips[e.id]),
-  );
-
-  const codePostings: Record<string, Record<string, number>> = {};
-  for (const c of snap.codes) {
-    const p = snap.postings[`${company.id}|${periodKey}|${c.code}`];
-    if (p) codePostings[c.code] = p;
+  const slipIds = Object.keys(storedSlips);
+  // Match ReadyPay: export only employees paid that month. No invented roster from current Active.
+  if (slipIds.length === 0) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `No payroll history for ${company.code} / ${periodKey}. Import a newer Readypay.mdb if this month should exist.`,
+      },
+      { status: 404 },
+    );
   }
-  const otMap = snap.overtime[`${company.id}|${periodKey}`] ?? {};
-  const nopayEntries = [
-    ...snap.nopay.filter((n) => n.companyId === company.id && n.periodKey === periodKey),
-    ...history.nopay.filter((n) => !snap.nopay.some((s) => s.id === n.id)),
-  ];
-  const compLoans = snap.loans.filter((l) => l.companyId === company.id);
 
-  const items = activeEmps.map((emp) => ({
+  const paid = new Set(slipIds);
+  const paidEmps = snap.employees.filter((e) => e.companyId === company.id && paid.has(e.id));
+
+  const items = paidEmps.map((emp) => ({
     emp,
     pay:
       storedSlips[emp.id] ??
@@ -52,10 +51,10 @@ export async function GET(req: Request) {
         periodKey,
         config: cfg,
         codes: snap.codes,
-        codePostings,
-        overtimeHours: otMap[emp.id],
-        nopayEntries,
-        loans: compLoans,
+        codePostings: {},
+        overtimeHours: undefined,
+        nopayEntries: [],
+        loans: [],
       }),
   }));
 

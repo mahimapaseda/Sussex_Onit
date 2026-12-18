@@ -62,6 +62,8 @@ export type BuildInput = {
   periodKey?: string;
   /** ReadyPay year ledgers (YEPFETF / YTaxSnc) for annual reports */
   yearLedgers?: YearLedgerBundle | null;
+  /** When true, use inp.employees as-is (already filtered to paid-that-month slip holders). */
+  paidMonthRoster?: boolean;
 };
 
 /** Month indexes 0-11 for first half (Jan-Jun) or second half (Jul-Dec). */
@@ -88,7 +90,11 @@ export function buildReport(inp: BuildInput): ReportOutput {
   const payOf = inp.calcForEmployee ?? ((e: Employee) => calcPay(e));
   const bankName = (id: string) => banks.find((b) => b.id === id)?.name ?? "-";
 
-  let emps = inp.employees.filter((e) => noResigned.has(report.id) || e.status !== "Resigned");
+  // Paid-month rosters already include whoever was paid (including later-resigned).
+  // Listing reports keep resigned; other callers still drop current Resigned when inventing live pay.
+  let emps = inp.paidMonthRoster
+    ? [...inp.employees]
+    : inp.employees.filter((e) => noResigned.has(report.id) || e.status !== "Resigned");
   if (filters.department !== "all") emps = emps.filter((e) => e.department === filters.department);
   if (filters.employeeId !== "all") emps = emps.filter((e) => e.id === filters.employeeId);
 
