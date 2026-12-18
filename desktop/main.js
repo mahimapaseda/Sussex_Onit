@@ -86,6 +86,55 @@ function restoreModules() {
   if (!fs.existsSync(real) && fs.existsSync(shipped)) fs.renameSync(shipped, real);
 }
 
+function sqliteLooksHealthy(dbPath) {
+  try {
+    const { DatabaseSync } = require("node:sqlite");
+    const db = new DatabaseSync(dbPath, { readOnly: true });
+    try {
+      const ic = db.prepare("PRAGMA integrity_check").get();
+      if (!ic || ic.integrity_check !== "ok") return false;
+      const users = db.prepare("SELECT COUNT(*) AS c FROM users").get();
+      return Number(users?.c ?? 0) > 0;
+    } finally {
+      db.close();
+    }
+  } catch {
+    return false;
+  }
+}
+
+async function installSeedCopy(dbPath, bundledVersion, localVersionPath) {
+  const seedStat = await fs.promises.stat(seedDb);
+  const tmp = dbPath + ".partial";
+  try {
+    await fs.promises.unlink(tmp);
+  } catch {
+    /* ignore */
+  }
+  await fs.promises.copyFile(seedDb, tmp);
+  const tmpStat = await fs.promises.stat(tmp);
+  if (tmpStat.size !== seedStat.size || tmpStat.size < 1024 * 1024) {
+    try {
+      await fs.promises.unlink(tmp);
+    } catch {
+      /* ignore */
+    }
+    throw new Error(
+      `Database copy incomplete (${tmpStat.size} of ${seedStat.size} bytes). Free disk space and try again.`,
+    );
+  }
+  if (!sqliteLooksHealthy(tmp)) {
+    try {
+      await fs.promises.unlink(tmp);
+    } catch {
+      /* ignore */
+    }
+    throw new Error("Bundled database copy failed integrity check. Reinstall Sussex PMS.");
+  }
+  await fs.promises.rename(tmp, dbPath);
+  await fs.promises.writeFile(localVersionPath, bundledVersion + "\n", "utf8");
+}
+
 async function ensureDatabase() {
   const dataDir = path.join(app.getPath("userData"), "data");
   fs.mkdirSync(dataDir, { recursive: true });
@@ -96,23 +145,27 @@ async function ensureDatabase() {
   const bundledVersion = readVersion(seedVersionFile) || app.getVersion();
   const localVersion = readVersion(localVersionPath);
   const missing = !fs.existsSync(dbPath);
+  const corrupt = !missing && !sqliteLooksHealthy(dbPath);
   // Upgrade path: older installs kept a first-run DB forever. Refresh when the
   // installer ships a newer seed (e.g. remigrated ReadyPay history).
-  const needsRefresh = missing || versionNewer(bundledVersion, localVersion);
+  const needsRefresh = missing || corrupt || versionNewer(bundledVersion, localVersion);
 
   if (needsRefresh) {
     if (!missing) {
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-      const backup = path.join(dataDir, `payroll.db.bak-${stamp}`);
+      const backup = path.join(dataDir, corrupt ? `payroll.db.corrupt-${stamp}` : `payroll.db.bak-${stamp}`);
       try {
         await fs.promises.rename(dbPath, backup);
       } catch {
         await fs.promises.copyFile(dbPath, backup);
         await fs.promises.unlink(dbPath);
       }
-      // Keep only the latest backup to avoid filling AppData.
+      // Keep only the latest backup/corrupt copy to avoid filling AppData.
       for (const name of await fs.promises.readdir(dataDir)) {
-        if (name.startsWith("payroll.db.bak-") && path.join(dataDir, name) !== backup) {
+        if (
+          (name.startsWith("payroll.db.bak-") || name.startsWith("payroll.db.corrupt-")) &&
+          path.join(dataDir, name) !== backup
+        ) {
           try {
             await fs.promises.unlink(path.join(dataDir, name));
           } catch {
@@ -121,10 +174,7 @@ async function ensureDatabase() {
         }
       }
     }
-    const tmp = dbPath + ".partial";
-    await fs.promises.copyFile(seedDb, tmp);
-    await fs.promises.rename(tmp, dbPath);
-    await fs.promises.writeFile(localVersionPath, bundledVersion + "\n", "utf8");
+    await installSeedCopy(dbPath, bundledVersion, localVersionPath);
   }
   return dbPath;
 }

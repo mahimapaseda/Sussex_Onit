@@ -4,6 +4,7 @@
 // Usage: node prepare.mjs   (env PAYROLL_SRC_DB overrides the source database; SKIP_BUILD=1 skips `next build`)
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { randomBytes, scryptSync } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
@@ -39,6 +40,24 @@ db.exec(`VACUUM INTO '${dst.replace(/\\/g, "/")}'`);
 db.close();
 const snap = new DatabaseSync(dst);
 snap.exec("DELETE FROM sessions");
+// Ensure client login always works after remigrate / seed refresh.
+function hashPassword(password) {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(password, salt, 32).toString("hex");
+  return `${salt}:${derived}`;
+}
+snap
+  .prepare(
+    `INSERT INTO users (id, username, password_hash, role, active) VALUES ('u-nadee', 'NADEE', ?, 'Admin', 1)
+     ON CONFLICT(id) DO UPDATE SET username='NADEE', password_hash=excluded.password_hash, role='Admin', active=1`,
+  )
+  .run(hashPassword("JAN16"));
+snap
+  .prepare(
+    `INSERT INTO users (id, username, password_hash, role, active) VALUES ('u-admin', 'ADMIN', ?, 'Admin', 1)
+     ON CONFLICT(id) DO UPDATE SET password_hash=excluded.password_hash, role='Admin', active=1`,
+  )
+  .run(hashPassword("admin123"));
 const ic = snap.prepare("PRAGMA integrity_check").get();
 if (ic.integrity_check !== "ok") throw new Error("Integrity check failed");
 snap.exec("VACUUM");
