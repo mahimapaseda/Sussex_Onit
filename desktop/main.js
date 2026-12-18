@@ -354,7 +354,7 @@ async function main() {
     show: false,
     title: "Sussex PMS",
     backgroundColor: "#0f2a43",
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

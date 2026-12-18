@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
  * built to the WAI-ARIA menubar pattern: Left/Right between menus, Down/Up inside a
  * menu, Escape to close, Home/End, and hover to switch once one menu is open.
  */
-export function MenuBar({ onAction }: { onAction: (a: "palette" | "help") => void }) {
+export function MenuBar({ onAction }: { onAction: (a: "palette" | "help" | "updates") => void }) {
   const [open, setOpen] = useState<number | null>(null);
   const [rovingTop, setRovingTop] = useState(0);
   const root = useRef<HTMLDivElement>(null);

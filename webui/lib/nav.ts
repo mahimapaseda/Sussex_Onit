@@ -72,7 +72,7 @@ export const allNavItems = navGroups.flatMap((g) => g.items);
 
 export type MenuEntry =
   | { label: string; href: string; hint?: string }
-  | { label: string; action: "palette" | "help"; hint?: string };
+  | { label: string; action: "palette" | "help" | "updates"; hint?: string };
 export type MenuDef = { label: string; entries: MenuEntry[] };
 
 export const menus: MenuDef[] = [
@@ -126,13 +126,17 @@ export const menus: MenuDef[] = [
     entries: [
       { label: "Manage users & passwords", href: "/setup/users" },
       { label: "Database backup & audit log", href: "/setup/system" },
+      { label: "Check for updates", action: "updates" },
       { label: "Tax & statutory rules", href: "/setup/statutory" },
       { label: "Search everything", action: "palette", hint: "Ctrl K" },
     ],
   },
   {
     label: "Help",
-    entries: [{ label: "Help and shortcuts", action: "help", hint: "?" }],
+    entries: [
+      { label: "Check for updates", action: "updates" },
+      { label: "Help and shortcuts", action: "help", hint: "?" },
+    ],
   },
 ];
 

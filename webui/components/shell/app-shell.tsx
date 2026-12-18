@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/misc";
+import { useToast } from "@/components/ui/toast";
 import { navGroups, shortcuts } from "@/lib/nav";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,42 @@ import { CompanySwitcher } from "./company-switcher";
 import { MenuBar } from "./menu-bar";
 import { PeriodPicker } from "./period-picker";
 import { ThemeToggle } from "./theme-toggle";
+
+async function runDesktopUpdateCheck(
+  toast: (msg: string, kind?: "success" | "error" | "info") => void,
+  router: ReturnType<typeof useRouter>,
+) {
+  const updater = typeof window !== "undefined" ? window.sussexPms?.updater : undefined;
+  if (!updater) {
+    toast("Open Setup → Database & audit log to manage updates on this install.", "error");
+    router.push("/setup/system");
+    return;
+  }
+  try {
+    toast("Checking for updates…");
+    const result = await updater.check();
+    if (!result.updateAvailable) {
+      toast(`You're up to date (${result.currentVersion}).`);
+      return;
+    }
+    toast(`Update ${result.latestVersion} found — downloading…`);
+    const off = updater.onProgress((p) => {
+      /* progress shown via toasts sparingly */
+      if (p.percent === 25 || p.percent === 50 || p.percent === 75 || p.percent === 100) {
+        toast(`Downloading ${result.latestVersion}: ${p.percent}%`);
+      }
+    });
+    try {
+      await updater.download();
+    } finally {
+      off();
+    }
+    toast(`Installing ${result.latestVersion}… app will close.`);
+    await updater.install();
+  } catch (err) {
+    toast(err instanceof Error ? err.message : "Could not check for updates.", "error");
+  }
+}
 
 function isActive(href: string, path: string) {
   if (href === "/") return path === "/";
@@ -69,6 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { ready, user, signOut, periodState } = useStore();
   const path = usePathname();
   const router = useRouter();
+  const toast = useToast();
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
@@ -178,6 +216,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <MenuBar
               onAction={(a) => {
                 if (a === "palette") setPalette(true);
+                else if (a === "updates") void runDesktopUpdateCheck(toast, router);
                 else setHelp(true);
               }}
             />
@@ -244,6 +283,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex justify-between gap-4"><dt>Move between menus</dt><dd><kbd className="rounded border border-line px-1.5">Left</kbd> <kbd className="rounded border border-line px-1.5">Right</kbd></dd></div>
         </dl>
         <p className="mt-4 text-sm text-muted">
+          Software updates: use <strong>Help → Check for updates</strong> or <strong>Tools → Check for updates</strong>, or open{" "}
+          <Link href="/setup/system" className="text-brand underline" onClick={() => setHelp(false)}>
+            Setup → Database &amp; audit log
+          </Link>
+          .
+        </p>
+        <p className="mt-3 text-sm text-muted">
           The menus and the Shortcuts strip are arranged like the old ONIT PMS window. All data, postings, and statutory rules are saved to the local SQLite payroll database.
         </p>
       </Dialog>
