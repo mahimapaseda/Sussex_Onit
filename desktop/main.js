@@ -147,9 +147,20 @@ async function ensureDatabase() {
   const localVersion = readVersion(localVersionPath);
   const missing = !fs.existsSync(dbPath);
   const corrupt = !missing && !sqliteLooksHealthy(dbPath);
+  // Also re-seed when the local file is the wrong size (incomplete prior copy that
+  // still passed a stale seed-version.txt write, or a truncated AppData file).
+  let sizeMismatch = false;
+  if (!missing && fs.existsSync(seedDb)) {
+    try {
+      sizeMismatch = fs.statSync(dbPath).size !== fs.statSync(seedDb).size;
+    } catch {
+      sizeMismatch = true;
+    }
+  }
   // Upgrade path: older installs kept a first-run DB forever. Refresh when the
   // installer ships a newer seed (e.g. remigrated ReadyPay history).
-  const needsRefresh = missing || corrupt || versionNewer(bundledVersion, localVersion);
+  const needsRefresh =
+    missing || corrupt || sizeMismatch || versionNewer(bundledVersion, localVersion);
 
   if (needsRefresh) {
     if (!missing) {
