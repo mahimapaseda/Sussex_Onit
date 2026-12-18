@@ -30,8 +30,12 @@ def main():
 
     has_050 = db.execute("SELECT COUNT(*) FROM companies WHERE id='c050'").fetchone()[0]
     db.close()
+
+    print("=== Pass 1b: merge master_50 gaps for companies short in archive ===")
+    subprocess.check_call([sys.executable, os.path.join(WEBUI, "scripts", "merge_master_gaps.py")], cwd=WEBUI)
+
     if has_050:
-        print("Company 050 already present; done.")
+        print("Company 050 already present; skipping append.")
         return
 
     print("=== Pass 2: append company 050 from master_50 ===")

@@ -1,7 +1,7 @@
 {
   "name": "sussex-pms",
   "productName": "Sussex PMS",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Sussex PMS - payroll management system (Electron desktop app)",
   "author": "Sussex Group",
   "private": true,
@@ -25,6 +25,8 @@
     },
     "files": [
       "main.js",
+      "preload.js",
+      "updater.js",
       "package.json"
     ],
     "extraResources": [
@@ -38,6 +40,10 @@
       {
         "from": "build-resources/seed",
         "to": "seed"
+      },
+      {
+        "from": "build-resources/github-token.txt",
+        "to": "github-token.txt"
       }
     ],
     "win": {

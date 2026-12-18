@@ -29,11 +29,18 @@ There is now **one master database**: `DB/Readypay.mdb` (stored with **Git LFS**
 050 SUSSEX COLLEGE (added 21/07/2020); its activity log runs to 28/01/2022.
 
 The older copy with only companies 001 - 049 is kept in `archive/old-databases/Readypay_49companies.mdb`.
-**Important:** that 49-company file has *more* payroll history for 2019–2021 (e.g. Kegalle 028 / Dec 2021 =
-23 paid employees, EPF 20% = 74,965.33, matching the old C-Form). The 50-company master stops earlier for
-some companies (028 TRNSALA ends at 2018-11). Sussex PMS SQLite is remigrated from the 49-company file for
-history, then company 050 is appended from the master (`webui/scripts/remigrate_with_history.py`).
-If you get the client's live `Readypay.mdb`, replace `DB/Readypay.mdb` with it and remigrate.
+**Important:** the two MDBs diverge by company. Archive_49 has fuller 2019–2021 history for many companies
+(e.g. Kegalle 028 / Dec 2021 = 23 paid, EPF 20% = 74,965.33). Master_50 has fuller 2019–2021 for others
+(004, 008, 017, 024, 027, 039, 041, 047) plus company 050. Sussex PMS remigrates from archive_49, merges
+master gaps (`webui/scripts/merge_master_gaps.py`), then appends 050
+(`webui/scripts/remigrate_with_history.py`). If you get the client's live `Readypay.mdb`, replace
+`DB/Readypay.mdb` with it and remigrate.
+
+### Desktop auto-update
+The Electron app checks GitHub Releases (WishSync-style): **Help → Check for Updates**, or
+**Setup → Database & audit log → Check for updates**. It downloads `Sussex-PMS-Setup-*.exe`, verifies
+SHA-256 when published, runs the installer, and quits so files can be replaced. Private releases need a
+GitHub token (embedded at build time from `gh auth token` / `GITHUB_TOKEN`).
 
 The file is a Jet 4 `.mdb` protected with a database password that the application supplies itself. The app expects a file
 called exactly `Readypay.mdb`: `tools\Use-Database.bat` copies the master into `ONIT1\Readypay.mdb` (git-ignored, never commit it).

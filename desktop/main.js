@@ -1,9 +1,10 @@
-const { app, BrowserWindow, Menu, shell, dialog } = require("electron");
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require("electron");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const net = require("node:net");
 const path = require("node:path");
+const updater = require("./updater");
 
 let serverProc = null;
 let win = null;
@@ -217,8 +218,123 @@ function stopServer() {
   }
 }
 
+function wireUpdater() {
+  updater.configure({
+    currentVersion: app.getVersion(),
+    tokenPaths: [
+      path.join(resDir, "github-token.txt"),
+      path.join(app.getPath("userData"), "github-token.txt"),
+    ],
+    quitApp: async () => {
+      app.isQuitting = true;
+      stopServer();
+      app.quit();
+    },
+  });
+
+  ipcMain.handle("updater:status", () => updater.getStatus());
+  ipcMain.handle("updater:check", async () => updater.checkForUpdates());
+  ipcMain.handle("updater:download", async (event) => {
+    return updater.downloadUpdate((prog) => {
+      try {
+        event.sender.send("updater:progress", prog);
+      } catch {
+        /* ignore */
+      }
+    });
+  });
+  ipcMain.handle("updater:install", () => updater.installUpdate());
+  ipcMain.handle("updater:cancel", () => updater.cancelDownload());
+}
+
+async function promptAndInstallUpdate(result) {
+  if (!result?.updateAvailable || !result.updateInfo?.asset) return;
+  const ver = result.latestVersion;
+  const choice = await dialog.showMessageBox(win, {
+    type: "info",
+    title: "Update available",
+    message: `Sussex PMS ${ver} is available`,
+    detail: (result.updateInfo.releaseNotes || "").slice(0, 1200) || "A newer installer is ready on GitHub Releases.",
+    buttons: ["Download & install", "Later"],
+    defaultId: 0,
+    cancelId: 1,
+  });
+  if (choice.response !== 0) return;
+  try {
+    await updater.downloadUpdate((prog) => {
+      if (win && !win.isDestroyed()) {
+        win.setProgressBar(Math.min(1, (prog.percent || 0) / 100));
+        win.setTitle(`Sussex PMS — downloading update ${prog.percent || 0}%`);
+      }
+    });
+    if (win && !win.isDestroyed()) {
+      win.setProgressBar(-1);
+      win.setTitle("Sussex PMS");
+    }
+    const install = await dialog.showMessageBox(win, {
+      type: "question",
+      title: "Install update",
+      message: `Version ${ver} downloaded. Install now?`,
+      detail: "Sussex PMS will close so the installer can replace the app files.",
+      buttons: ["Install now", "Cancel"],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (install.response === 0) updater.installUpdate();
+  } catch (err) {
+    if (win && !win.isDestroyed()) {
+      win.setProgressBar(-1);
+      win.setTitle("Sussex PMS");
+    }
+    dialog.showErrorBox("Update failed", String(err && err.message ? err.message : err));
+  }
+}
+
+async function checkForUpdatesInteractive() {
+  try {
+    const result = await updater.checkForUpdates();
+    if (!result.updateAvailable) {
+      await dialog.showMessageBox(win, {
+        type: "info",
+        title: "You're up to date",
+        message: `Sussex PMS ${result.currentVersion} is the latest version.`,
+        buttons: ["OK"],
+      });
+      return;
+    }
+    await promptAndInstallUpdate(result);
+  } catch (err) {
+    dialog.showErrorBox("Could not check for updates", String(err && err.message ? err.message : err));
+  }
+}
+
+function buildMenu() {
+  const template = [
+    {
+      label: "Help",
+      submenu: [
+        {
+          label: "Check for Updates…",
+          click: () => {
+            void checkForUpdatesInteractive();
+          },
+        },
+        { type: "separator" },
+        {
+          label: "Open GitHub Releases",
+          click: () => shell.openExternal("https://github.com/mahimapaseda/Sussex_Onit/releases"),
+        },
+        { type: "separator" },
+        { role: "about", label: "About Sussex PMS" },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
 async function main() {
-  Menu.setApplicationMenu(null);
+  wireUpdater();
+  buildMenu();
   win = new BrowserWindow({
     width: 1366,
     minWidth: 360,
@@ -228,7 +344,12 @@ async function main() {
     title: "Sussex PMS",
     backgroundColor: "#0f2a43",
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: path.join(__dirname, "preload.js"),
+    },
   });
   win.maximize();
   win.show();
@@ -244,6 +365,16 @@ async function main() {
     const dbPath = await ensureDatabase();
     const port = await startServer(dbPath);
     await win.loadURL(`http://127.0.0.1:${port}/login`);
+    setTimeout(() => {
+      updater
+        .checkForUpdates()
+        .then((result) => {
+          if (result.updateAvailable) void promptAndInstallUpdate(result);
+        })
+        .catch(() => {
+          /* silent on startup */
+        });
+    }, 6000);
   } catch (err) {
     dialog.showErrorBox("Sussex PMS could not start", String(err && err.message ? err.message : err));
     app.quit();

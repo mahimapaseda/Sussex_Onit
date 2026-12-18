@@ -498,10 +498,39 @@ function UserManagement() {
   );
 }
 
+declare global {
+  interface Window {
+    sussexPms?: {
+      updater?: {
+        status: () => Promise<{
+          status: string;
+          currentVersion: string;
+          updateInfo?: { version?: string; releaseNotes?: string } | null;
+          error?: string | null;
+          hasTokenConfigured?: boolean;
+        }>;
+        check: () => Promise<{
+          updateAvailable: boolean;
+          currentVersion: string;
+          latestVersion: string;
+          updateInfo?: { releaseNotes?: string } | null;
+        }>;
+        download: () => Promise<{ success: boolean }>;
+        install: () => Promise<{ success: boolean; message?: string }>;
+        cancel: () => Promise<{ success: boolean }>;
+        onProgress: (cb: (p: { percent: number; downloadedMB: string; totalMB: string }) => void) => () => void;
+      };
+    };
+  }
+}
+
 function SystemMaintenance() {
   const { auditLogs, triggerBackup } = useStore();
   const toast = useToast();
   const [backingUp, setBackingUp] = useState(false);
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState("");
+  const desktopUpdater = typeof window !== "undefined" ? window.sussexPms?.updater : undefined;
 
   async function runBackup() {
     setBackingUp(true);
@@ -511,6 +540,41 @@ function SystemMaintenance() {
       toast(`Backup created: ${info.filename} (${Math.round(info.sizeBytes / 1024)} KB)`);
     } else {
       toast("Backup failed.", "error");
+    }
+  }
+
+  async function checkUpdates() {
+    if (!desktopUpdater) {
+      toast("Software updates are available in the desktop app (Help → Check for Updates).", "error");
+      return;
+    }
+    setUpdateBusy(true);
+    setUpdateMsg("Checking GitHub Releases…");
+    try {
+      const result = await desktopUpdater.check();
+      if (!result.updateAvailable) {
+        setUpdateMsg(`You're on the latest version (${result.currentVersion}).`);
+        toast(`Up to date — ${result.currentVersion}`);
+        return;
+      }
+      setUpdateMsg(`Update ${result.latestVersion} available. Downloading…`);
+      const off = desktopUpdater.onProgress((p) => {
+        setUpdateMsg(`Downloading ${result.latestVersion}: ${p.percent}% (${p.downloadedMB}/${p.totalMB} MB)`);
+      });
+      try {
+        await desktopUpdater.download();
+      } finally {
+        off();
+      }
+      setUpdateMsg(`Ready to install ${result.latestVersion}.`);
+      toast(`Downloaded ${result.latestVersion}. Installing…`);
+      await desktopUpdater.install();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Update check failed.";
+      setUpdateMsg(msg);
+      toast(msg, "error");
+    } finally {
+      setUpdateBusy(false);
     }
   }
 
@@ -524,6 +588,21 @@ function SystemMaintenance() {
 
   return (
     <div className="space-y-6">
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold">Software updates</h2>
+            <p className="mt-1 text-sm text-muted">
+              Checks GitHub Releases for a newer <code>Sussex-PMS-Setup-*.exe</code>, downloads it, verifies the file, then runs the installer (same flow as WishSync).
+            </p>
+            {updateMsg ? <p className="mt-2 text-sm text-ink">{updateMsg}</p> : null}
+          </div>
+          <Button variant="primary" onClick={checkUpdates} disabled={updateBusy}>
+            {updateBusy ? "Working…" : "Check for updates"}
+          </Button>
+        </div>
+      </Card>
+
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

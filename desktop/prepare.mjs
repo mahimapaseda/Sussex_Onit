@@ -64,3 +64,21 @@ snap.exec("VACUUM");
 snap.close();
 writeFileSync(path.join(out, "seed", "seed-version.txt"), String(pkg.version) + "\n", "utf8");
 console.log("Seed database ready:", (statSync(dst).size / 1048576).toFixed(1), "MB", "version", pkg.version);
+
+// Optional GitHub token for in-app updates against the private releases repo.
+const tokenOut = path.join(out, "github-token.txt");
+let token = (process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "").trim();
+if (!token) {
+  try {
+    token = execSync("gh auth token", { encoding: "utf8" }).trim();
+  } catch {
+    token = "";
+  }
+}
+if (token) {
+  writeFileSync(tokenOut, token + "\n", "utf8");
+  console.log("Embedded GitHub token for private release updates.");
+} else {
+  writeFileSync(tokenOut, "", "utf8");
+  console.warn("No GitHub token available — in-app updates may fail for a private repository.");
+}
