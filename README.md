@@ -28,9 +28,12 @@ The repository holds the **binaries and data only - there is no VB6 source code*
 There is now **one master database**: `DB/Readypay.mdb` (stored with **Git LFS**). It has companies 001 - 050, including
 050 SUSSEX COLLEGE (added 21/07/2020); its activity log runs to 28/01/2022.
 
-The older copy with only companies 001 - 049 is kept for reference in `archive/old-databases/Readypay_49companies.mdb`.
-The two files were not merged because they are diverging copies of the same database (row counts differ for 2018-2021).
-If you get the client's live `Readypay.mdb`, replace `DB/Readypay.mdb` with it.
+The older copy with only companies 001 - 049 is kept in `archive/old-databases/Readypay_49companies.mdb`.
+**Important:** that 49-company file has *more* payroll history for 2019–2021 (e.g. Kegalle 028 / Dec 2021 =
+23 paid employees, EPF 20% = 74,965.33, matching the old C-Form). The 50-company master stops earlier for
+some companies (028 TRNSALA ends at 2018-11). Sussex PMS SQLite is remigrated from the 49-company file for
+history, then company 050 is appended from the master (`webui/scripts/remigrate_with_history.py`).
+If you get the client's live `Readypay.mdb`, replace `DB/Readypay.mdb` with it and remigrate.
 
 The file is a Jet 4 `.mdb` protected with a database password that the application supplies itself. The app expects a file
 called exactly `Readypay.mdb`: `tools\Use-Database.bat` copies the master into `ONIT1\Readypay.mdb` (git-ignored, never commit it).
