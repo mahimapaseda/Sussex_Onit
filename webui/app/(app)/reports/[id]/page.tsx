@@ -5,13 +5,15 @@ import { SelectField } from "@/components/ui/form";
 import { Card, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { months, reports } from "@/lib/demo-data";
-import { buildReport, reportRecordCount, type Filters, type ReportOutput } from "@/lib/report-builder";
+import { buildReport, reportRecordCount, type Filters, type ReportOutput, type YearLedgerBundle } from "@/lib/report-builder";
 import { useStore } from "@/lib/store";
 import { cn, downloadExcel, money } from "@/lib/utils";
 import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, FileSearch, Printer, Settings2, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+
+const YEAR_LEDGER_REPORTS = new Set(["epf-biannual", "epf-as-at", "etf-biannual", "tax-bi-annual"]);
 
 const defaultFilters: Filters = { employeeId: "all", department: "all", grouping: "none", sorting: "empNo" };
 
@@ -47,6 +49,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     overtime,
     calcEmployeePay,
     loadPeriodHistory,
+    processedPayslips,
     period,
     favourites,
     toggleFavourite,
@@ -59,6 +62,7 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
   const [applied, setApplied] = useState<{ f: Filters; label: string } | null>(null);
   const [error, setError] = useState("");
   const [page, setPage] = useState(0);
+  const [yearLedgers, setYearLedgers] = useState<YearLedgerBundle | null>(null);
 
   const fav = favourites.includes(report.id);
   const active = companyEmployees.filter((e) => e.status !== "Resigned");
@@ -81,24 +85,50 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     setPage(0);
     const pk = `${year}-${String(month + 1).padStart(2, "0")}`;
     await loadPeriodHistory(company.id, pk);
+    if (YEAR_LEDGER_REPORTS.has(report.id)) {
+      try {
+        const res = await fetch(
+          `/api/history?companyId=${encodeURIComponent(company.id)}&periodKey=${encodeURIComponent(pk)}&taxYear=${encodeURIComponent(String(year))}`,
+          { cache: "no-store" },
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { yearLedgers?: YearLedgerBundle };
+          setYearLedgers(data.yearLedgers ?? null);
+        } else {
+          setYearLedgers(null);
+        }
+      } catch {
+        setYearLedgers(null);
+      }
+    } else {
+      setYearLedgers(null);
+    }
     setApplied({ f: { ...draft }, label: `${months[month]} ${year}` });
   }
 
   const selectedPeriodKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const periodSlips = processedPayslips[`${company.id}|${selectedPeriodKey}`] ?? {};
+  // Include resigned staff who still have a stored historical slip for this period.
+  const reportEmployees = companyEmployees.filter(
+    (e) => e.status !== "Resigned" || periodSlips[e.id],
+  );
+  const periodNopay = nopay.filter((n) => n.periodKey === selectedPeriodKey);
   const out: ReportOutput | null =
     applied && !missing
       ? buildReport({
           report,
           company,
           periodLabel: applied.label,
-          employees: companyEmployees,
+          employees: reportEmployees,
           banks,
-          nopay,
+          nopay: periodNopay,
           loans,
           increments,
           overtimeHours: overtime[`${company.id}|${selectedPeriodKey}`],
           calcForEmployee: (e) => calcEmployeePay(e, selectedPeriodKey),
           filters: applied.f,
+          periodKey: selectedPeriodKey,
+          yearLedgers: yearLedgers,
         })
       : null;
   const count = out ? reportRecordCount(out) : 0;

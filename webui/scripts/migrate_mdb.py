@@ -404,6 +404,23 @@ def main():
             continue
         nopay_rows.append((f"np-hist-{idx+1}", f"c{cc}", f"{yr}-{mo}", emp_id, days))
 
+    # Period-specific basic from EmpHist (ReadyPay monthly employee snapshot)
+    hist_basic = {}
+    if "EmpHist" in table_map:
+        for row in r.iter_rows(table_map["EmpHist"]):
+            cc = str(row.get("CompCode") or row.get("COMPCODE") or "").strip().zfill(3)
+            ec = str(row.get("EmpCode") or row.get("EMPCODE") or "").strip()
+            yr = str(row.get("EYear") or row.get("EYEAR") or "").strip().zfill(4)
+            mo = str(row.get("EMonth") or row.get("EMONTH") or "").strip().zfill(2)
+            if not cc.isdigit() or not ec or not yr.isdigit() or not mo.isdigit():
+                continue
+            try:
+                bsal = float(row.get("BasicSalary") or row.get("BSAL") or 0.0)
+            except (TypeError, ValueError):
+                bsal = 0.0
+            if bsal > 0:
+                hist_basic[(f"c{cc}-e{ec}", f"{yr}-{mo}")] = bsal
+
     # 8. Historical Processed Payroll (TRNSALA -> processed_payslips + payroll_periods)
     hist_periods = set()
     hist_payslips = []
@@ -436,33 +453,61 @@ def main():
         np_days = float(row.get("NPAY") or 0.0)
         epf_tot = float(row.get("EPFTOT") or 0.0)
         tax_tot = float(row.get("TAXTOT") or 0.0)
-        basic_est = emp_basic_map[emp_id]
+        bonus = float(row.get("BONUS") or 0.0)
+        # Prefer EmpHist basic for that month; else EPF/OT/nopay base; else current master.
+        basic = hist_basic.get((emp_id, pkey))
+        if not basic or basic <= 0:
+            basic = epf_tot or float(row.get("OTTOT") or 0.0) or float(row.get("NPAYTOT") or 0.0) or emp_basic_map[emp_id]
+        allowance = max(0.0, gross - basic - ot_amt - bonus)
+        nopay_ded = round((basic / 30.0) * np_days, 2) if np_days > 0 else 0.0
+        other_ded = max(0.0, tot_ded - epf_em - paye - stamp)
+        # Heuristic: remaining "other" deductions after known statutory items are treated as loan/other.
+        loan_recovery = 0.0
+        extra_deductions = other_ded
+
+        lines = []
+        if basic:
+            lines.append({"code": "BASIC", "label": "Basic salary", "type": "Earning", "amount": basic})
+        if allowance:
+            lines.append({"code": "ALLOW", "label": "Allowances", "type": "Earning", "amount": allowance})
+        if ot_amt:
+            lines.append({"code": "OT", "label": "Overtime", "type": "Earning", "amount": ot_amt})
+        if bonus:
+            lines.append({"code": "BONUS", "label": "Bonus", "type": "Earning", "amount": bonus})
+        lines.append({"code": "GROSS", "label": "Gross pay", "type": "Earning", "amount": gross})
+        if nopay_ded:
+            lines.append({"code": "NOPAY", "label": f"No-pay ({np_days} days)", "type": "Deduction", "amount": nopay_ded})
+        if epf_em:
+            lines.append({"code": "EPF8", "label": "EPF (8%)", "type": "Deduction", "amount": epf_em})
+        if paye:
+            lines.append({"code": "PAYE", "label": "PAYE", "type": "Deduction", "amount": paye})
+        if stamp:
+            lines.append({"code": "STAMP", "label": "Stamp duty", "type": "Deduction", "amount": stamp})
+        if extra_deductions:
+            lines.append({"code": "OTHER", "label": "Other deductions", "type": "Deduction", "amount": extra_deductions})
+        lines.append({"code": "NET", "label": "Net pay", "type": "Earning", "amount": nett})
 
         payload = {
             "empId": emp_id,
-            "basic": basic_est,
-            "allowance": max(0.0, gross - basic_est - ot_amt),
-            "extraEarnings": 0,
+            "basic": basic,
+            "allowance": allowance,
+            "extraEarnings": bonus,
             "overtimeAmount": ot_amt,
             "nopayDays": np_days,
-            "nopayDeduction": 0,
+            "nopayDeduction": nopay_ded,
             "gross": gross,
-            "epfBase": epf_tot,
+            "epfBase": epf_tot or basic,
             "taxableGross": tax_tot,
             "epfEmployee": epf_em,
             "epfCompany": epf_co,
             "etf": etf,
             "paye": paye,
             "stampDuty": stamp,
-            "loanRecovery": 0,
-            "extraDeductions": max(0.0, tot_ded - epf_em - paye - stamp),
+            "loanRecovery": loan_recovery,
+            "extraDeductions": extra_deductions,
             "deductions": tot_ded,
             "net": nett,
-            "lines": [
-                {"code": "GROSS", "label": "Gross pay", "type": "Earning", "amount": gross},
-                {"code": "EPF8", "label": "EPF (8%)", "type": "Deduction", "amount": epf_em},
-                {"code": "PAYE", "label": "PAYE", "type": "Deduction", "amount": paye},
-            ],
+            "lines": lines,
         }
         hist_payslips.append((f"c{cc}", pkey, emp_id, json.dumps(payload), now_iso))
 

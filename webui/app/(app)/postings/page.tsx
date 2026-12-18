@@ -285,12 +285,14 @@ function OvertimeGrid({
 /* ---------------------------------- No pay ---------------------------------- */
 
 function NoPayTab({ locked }: { locked: boolean }) {
-  const { companyEmployees, nopay, addNoPay } = useStore();
+  const { companyEmployees, nopay, addNoPay, period } = useStore();
   const toast = useToast();
   const [emp, setEmp] = useState("");
   const [days, setDays] = useState("");
   const [err, setErr] = useState<{ emp?: string; days?: string }>({});
   const active = companyEmployees.filter((e) => e.status !== "Resigned");
+  const periodKey = `${period.year}-${String(period.month + 1).padStart(2, "0")}`;
+  const monthNopay = nopay.filter((n) => n.periodKey === periodKey);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -336,7 +338,7 @@ function NoPayTab({ locked }: { locked: boolean }) {
         <DataTable
           caption="No pay entries"
           columns={columns}
-          rows={nopay}
+          rows={monthNopay}
           rowKey={(n) => n.id}
           empty={<EmptyState title="No no-pay days entered" description="Entries you add appear here." />}
         />

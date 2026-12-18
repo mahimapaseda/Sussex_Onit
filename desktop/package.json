@@ -1,7 +1,7 @@
 {
   "name": "sussex-pms",
   "productName": "Sussex PMS",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Sussex PMS - payroll management system (Electron desktop app)",
   "author": "Sussex Group",
   "private": true,

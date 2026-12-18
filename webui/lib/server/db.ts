@@ -527,3 +527,65 @@ export function getPeriodHistory(companyId: string, periodKey: string): {
     }));
   return { payslips, nopay };
 }
+
+export type YearEpfEtfLedger = {
+  empId: string;
+  epfNo: string;
+  /** months 1-12 employee EPF */
+  epfEmployee: number[];
+  /** months 1-12 employer EPF */
+  epfCompany: number[];
+  /** months 1-12 ETF */
+  etf: number[];
+  /** months 1-12 EPF contribution base */
+  epfBase: number[];
+};
+
+export type YearTaxLedger = {
+  empId: string;
+  gross: number[];
+  taxable: number[];
+  tax: number[];
+};
+
+function monthSeries(payload: Record<string, unknown>, prefix: string): number[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const v = payload[`${prefix}${i + 1}`];
+    const n = typeof v === "number" ? v : Number(v ?? 0);
+    return Number.isFinite(n) ? n : 0;
+  });
+}
+
+export function getYearLedgers(
+  companyId: string,
+  taxYear: string,
+): { epfEtf: YearEpfEtfLedger[]; tax: YearTaxLedger[] } {
+  const db = getDb();
+  const epfEtf: YearEpfEtfLedger[] = db
+    .prepare("SELECT emp_id, epf_no, payload_json FROM historical_epf_etf WHERE company_id = ? AND tax_year = ?")
+    .all(companyId, taxYear)
+    .map((r) => {
+      const payload = JSON.parse(String(r.payload_json)) as Record<string, unknown>;
+      return {
+        empId: String(r.emp_id),
+        epfNo: String(r.epf_no || payload.EPFNO || ""),
+        epfEmployee: monthSeries(payload, "EPFE"),
+        epfCompany: monthSeries(payload, "EPFC"),
+        etf: monthSeries(payload, "ETF"),
+        epfBase: monthSeries(payload, "EPFTOT"),
+      };
+    });
+  const tax: YearTaxLedger[] = db
+    .prepare("SELECT emp_id, payload_json FROM historical_tax WHERE company_id = ? AND tax_year = ?")
+    .all(companyId, taxYear)
+    .map((r) => {
+      const payload = JSON.parse(String(r.payload_json)) as Record<string, unknown>;
+      return {
+        empId: String(r.emp_id),
+        gross: monthSeries(payload, "Gross"),
+        taxable: monthSeries(payload, "Taxable"),
+        tax: monthSeries(payload, "Tax"),
+      };
+    });
+  return { epfEtf, tax };
+}

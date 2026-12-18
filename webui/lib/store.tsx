@@ -88,6 +88,7 @@ type Store = {
 
   calcEmployeePay: (e: Employee, customPeriodKey?: string) => PayslipCalc;
   loadPeriodHistory: (companyId: string, periodKey: string) => Promise<void>;
+  processedPayslips: Record<string, Record<string, PayslipCalc>>;
 
   managedUsers: ManagedUser[];
   createUser: (username: string, password: string, role: ManagedUser["role"]) => Promise<{ ok: boolean; error?: string }>;
@@ -152,6 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [increments, setIncrements] = useState<Increment[]>([]);
   const [periodStates, setPeriodStates] = useState<Record<string, PeriodState>>({});
   const [processedPayslips, setProcessedPayslips] = useState<Record<string, Record<string, PayslipCalc>>>({});
+  const [historyLoaded, setHistoryLoaded] = useState<Record<string, true>>({});
   const [managedUsers, setManagedUsers] = useState<ManagedUser[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [favourites, setFavourites] = useState<string[]>(["payroll-register", "pay-slips"]);
@@ -169,10 +171,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (data.postings) setPostings(data.postings);
     if (data.overtime) setOvertime(data.overtime);
     if (data.loans) setLoans(data.loans);
-    if (data.nopay) setNopay(data.nopay);
+    if (data.nopay) {
+      setNopay((prev) => {
+        const byId = new Map(prev.map((n) => [n.id, n]));
+        for (const n of data.nopay!) byId.set(n.id, n);
+        return [...byId.values()];
+      });
+    }
     if (data.increments) setIncrements(data.increments);
     if (data.periodStates) setPeriodStates(data.periodStates);
-    if (data.processedPayslips) setProcessedPayslips(data.processedPayslips);
+    // Merge bootstrap slips into any already-loaded pre-2024 history (do not wipe).
+    if (data.processedPayslips) {
+      setProcessedPayslips((prev) => {
+        const next = { ...prev };
+        for (const [key, slips] of Object.entries(data.processedPayslips!)) {
+          next[key] = { ...(prev[key] ?? {}), ...slips };
+        }
+        return next;
+      });
+    }
     if (data.managedUsers) setManagedUsers(data.managedUsers);
     if (data.auditLogs) setAuditLogs(data.auditLogs);
   }, []);
@@ -252,10 +269,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (emp: Employee, customPeriodKey?: string): PayslipCalc => {
       const targetPeriod = customPeriodKey ?? pKey;
       const targetKey = `${emp.companyId}|${targetPeriod}`;
-      const targetPeriodState = periodStates[targetKey];
-      if (targetPeriodState?.closed && processedPayslips[targetKey]?.[emp.id]) {
-        return processedPayslips[targetKey][emp.id];
-      }
+      // Prefer ReadyPay/stored slips whenever present (closed or not).
+      const stored = processedPayslips[targetKey]?.[emp.id];
+      if (stored) return stored;
       const empComp = companyList.find((c) => c.id === emp.companyId) ?? company;
       const cfg = pickStatutoryConfig(statutoryConfigs, targetPeriod);
       const codePostings: Record<string, Record<string, number>> = {};
@@ -278,7 +294,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         loans: compLoans,
       });
     },
-    [pKey, periodStates, processedPayslips, companyList, company, statutoryConfigs, codes, postings, overtime, nopay, loans],
+    [pKey, processedPayslips, companyList, company, statutoryConfigs, codes, postings, overtime, nopay, loans],
   );
 
   const value = useMemo<Store>(
@@ -396,7 +412,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setLoans((x) => [loan, ...x]);
         void postCommand({ action: "add_loan", loan });
       },
-      nopay: nopay.filter((n) => n.companyId === company.id && n.periodKey === pKey),
+      // All company no-pay rows (any period). Callers filter by periodKey for reports/history.
+      nopay: nopay.filter((n) => n.companyId === company.id),
       addNoPay: (n) => {
         const entry: NoPay = { ...n, id: `n${Date.now()}`, companyId: company.id, periodKey: pKey };
         setNopay((x) => [entry, ...x]);
@@ -438,7 +455,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       calcEmployeePay,
       loadPeriodHistory: async (targetCompId, targetPeriodKey) => {
         const key = `${targetCompId}|${targetPeriodKey}`;
-        if (processedPayslips[key]) return;
+        if (historyLoaded[key] || processedPayslips[key]) {
+          if (!historyLoaded[key]) setHistoryLoaded((prev) => ({ ...prev, [key]: true }));
+          return;
+        }
         try {
           const res = await fetch(
             `/api/history?companyId=${encodeURIComponent(targetCompId)}&periodKey=${encodeURIComponent(targetPeriodKey)}`,
@@ -446,9 +466,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           );
           if (!res.ok) return;
           const data = (await res.json()) as { payslips?: Record<string, PayslipCalc>; nopay?: NoPay[] };
-          if (data.payslips && Object.keys(data.payslips).length > 0) {
-            setProcessedPayslips((prev) => ({ ...prev, [key]: data.payslips! }));
-          }
+          // Remember empty results so we do not keep refetching.
+          setProcessedPayslips((prev) => ({ ...prev, [key]: data.payslips ?? {} }));
+          setHistoryLoaded((prev) => ({ ...prev, [key]: true }));
           if (data.nopay && data.nopay.length > 0) {
             setNopay((prev) => {
               const ids = new Set(prev.map((x) => x.id));
@@ -530,6 +550,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       periodState,
       calcEmployeePay,
       processedPayslips,
+      historyLoaded,
       managedUsers,
       auditLogs,
       refresh,

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/auth";
-import { getPeriodHistory } from "@/lib/server/db";
+import { getPeriodHistory, getYearLedgers } from "@/lib/server/db";
 
 export const runtime = "nodejs";
 
@@ -12,6 +12,11 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const companyId = url.searchParams.get("companyId") ?? "c001";
   const periodKey = url.searchParams.get("periodKey") ?? "2026-12";
+  const taxYear = url.searchParams.get("taxYear") ?? periodKey.slice(0, 4);
   const data = getPeriodHistory(companyId, periodKey);
-  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+  const ledgers = getYearLedgers(companyId, taxYear);
+  return NextResponse.json(
+    { ...data, taxYear, yearLedgers: ledgers },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
