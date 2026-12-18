@@ -123,10 +123,19 @@ body {
   }
 }
 
-/* Print: only the report document */
+/* Screen-only / print-only helpers (old ReadyPay: To Screen + To Printer) */
+.print-only {
+  display: none !important;
+}
 @media print {
   .no-print {
     display: none !important;
+  }
+  .screen-only {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
   }
   body {
     background: #fff !important;
@@ -135,5 +144,20 @@ body {
   .print-doc {
     border: 0 !important;
     box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  .print-sheet {
+    break-inside: avoid;
+  }
+  .print-slip {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+  @page {
+    margin: 12mm;
   }
 }

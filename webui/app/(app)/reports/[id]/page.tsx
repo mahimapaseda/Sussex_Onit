@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { SelectField } from "@/components/ui/form";
 import { Card, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
@@ -18,7 +19,7 @@ import { paidMonthEmployees } from "@/lib/paid-month";
 import { useStore } from "@/lib/store";
 import type { PayslipCalc } from "@/lib/types";
 import { cn, downloadExcel, money } from "@/lib/utils";
-import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, FileSearch, Printer, Settings2, Star } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, Eye, FileSearch, Printer, Settings2, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -283,7 +284,6 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
               setDraft(defaultFilters);
               setApplied(null);
             }}
-            onPrint={() => window.print()}
             onExport={exportExcel}
             hasError={!!error}
           />
@@ -294,11 +294,14 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
             <h2 className="mb-4 flex items-center gap-2 text-base font-semibold">
               <Settings2 aria-hidden className="size-4" /> Filters
             </h2>
+            <p className="mb-4 text-xs text-muted">
+              Like old ReadyPay: set filters, Preview report, then <strong>Print preview</strong> for the full document (To Screen) and Print.
+            </p>
             <form
               noValidate
               onSubmit={(e) => {
                 e.preventDefault();
-                generate();
+                void generate();
               }}
               className="space-y-4"
             >
@@ -366,6 +369,131 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
 
 const PAGE = 15;
 
+function ReportDocumentBody({
+  report,
+  out,
+  slips,
+  rows,
+  dense,
+}: {
+  report: (typeof reports)[number];
+  out: ReportOutput;
+  slips?: NonNullable<ReportOutput["slips"]>;
+  rows?: ReportOutput["rows"];
+  dense?: boolean;
+}) {
+  const slipList = slips ?? out.slips;
+  const rowList = rows ?? out.rows;
+
+  return (
+    <>
+      {slipList && (
+        <div className={cn("grid grid-cols-1 gap-4 p-5 sm:grid-cols-2", dense && "print:grid-cols-2")}>
+          {slipList.map(({ emp, pay }, idx) => (
+            <article
+              key={emp.id}
+              className={cn(
+                "rounded-lg border border-line p-4 text-sm print-slip",
+                dense && idx > 0 && idx % 4 === 0 && "print-page-break",
+              )}
+              aria-label={`Payslip for ${emp.name}`}
+            >
+              <header className="mb-3 border-b border-line pb-2">
+                <p className="font-semibold">{emp.name}</p>
+                <p className="text-muted">
+                  No. {emp.empNo} — {emp.designation}
+                  {emp.epfNo ? ` · EPF ${emp.epfNo}` : ""}
+                </p>
+                {emp.department ? <p className="text-muted">{emp.department}</p> : null}
+              </header>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+                <dt>Basic</dt>
+                <dd className="text-right">{money(pay.basic)}</dd>
+                <dt>Allowance</dt>
+                <dd className="text-right">{money(pay.allowance)}</dd>
+                {(pay.overtimeAmount || 0) > 0 && (
+                  <>
+                    <dt>Overtime</dt>
+                    <dd className="text-right">{money(pay.overtimeAmount)}</dd>
+                  </>
+                )}
+                <dt className="font-medium">Gross</dt>
+                <dd className="text-right font-medium">{money(pay.gross)}</dd>
+                <dt>EPF (8%)</dt>
+                <dd className="text-right">-{money(pay.epfEmployee)}</dd>
+                <dt>PAYE</dt>
+                <dd className="text-right">-{money(pay.paye)}</dd>
+                {(pay.loanRecovery || 0) + (pay.extraDeductions || 0) > 0 && (
+                  <>
+                    <dt>Other deductions</dt>
+                    <dd className="text-right">-{money((pay.loanRecovery || 0) + (pay.extraDeductions || 0))}</dd>
+                  </>
+                )}
+                <dt className="border-t border-line pt-1 font-semibold">Net pay</dt>
+                <dd className="border-t border-line pt-1 text-right font-semibold">{money(pay.net)}</dd>
+              </dl>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {out.letters && !out.slips && (
+        <div className="space-y-4 p-5">
+          {out.letters.map((l, i) => (
+            <article
+              key={l.title}
+              className={cn("rounded-lg border border-line bg-surface-2 p-5 text-sm leading-relaxed print-sheet", i > 0 && "print-page-break")}
+            >
+              <h3 className="mb-3 font-semibold">{l.title}</h3>
+              {l.lines.map((line, li) => (
+                <p key={li} className={line === "" ? "h-3" : undefined}>
+                  {line}
+                </p>
+              ))}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {out.columns.length > 0 && rowList && (
+        <div className="overflow-x-auto" role="region" aria-label={`${report.name} table`} tabIndex={0}>
+          <table className="w-full min-w-[36rem] border-collapse text-sm">
+            <caption className="sr-only">{report.name}</caption>
+            <thead>
+              <tr className="border-b border-line bg-surface-2 text-left">
+                {out.columns.map((c, i) => (
+                  <th key={c} scope="col" className={cn("px-4 py-2.5 font-semibold", out.numeric.includes(i) && "text-right")}>
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rowList.map((r, ri) =>
+                r.header ? (
+                  <tr key={ri} className="bg-brand-soft">
+                    <th scope="colgroup" colSpan={out.columns.length} className="px-4 py-2 text-left font-semibold text-brand-soft-fg">
+                      {r.header}
+                    </th>
+                  </tr>
+                ) : (
+                  <tr key={ri} className={cn("border-b border-line last:border-0", r.total && "bg-surface-2 font-semibold")}>
+                    {r.cells.map((c, ci) => (
+                      <td key={ci} className={cn("whitespace-nowrap px-4 py-2", out.numeric.includes(ci) && "text-right tabular-nums")}>
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
 function Preview({
   report,
   out,
@@ -381,7 +509,6 @@ function Preview({
   companyCode,
   noEmployees,
   onReset,
-  onPrint,
   onExport,
   hasError,
 }: {
@@ -399,10 +526,10 @@ function Preview({
   companyCode: string;
   noEmployees: boolean;
   onReset: () => void;
-  onPrint: () => void;
   onExport: () => void;
   hasError: boolean;
 }) {
+  const [docPreview, setDocPreview] = useState(false);
   if (missing)
     return (
       <Card>
@@ -468,123 +595,125 @@ function Preview({
   const rowsPaged = out.rows.slice(page * PAGE, page * PAGE + PAGE);
   const pages = Math.max(1, Math.ceil(out.rows.length / PAGE));
   const slipPages = out.slips ? Math.max(1, Math.ceil(out.slips.length / 4)) : 1;
+  const slipsPaged = out.slips ? out.slips.slice(page * 4, page * 4 + 4) : undefined;
+
+  function doPrint() {
+    window.print();
+  }
+
+  const docHeader = (
+    <div className="border-b border-line px-5 py-4">
+      <p className="text-sm text-muted">{companyName}</p>
+      <h2 className="text-lg font-semibold">{report.name}</h2>
+      <p className="text-sm text-muted">
+        {applied.label} — {count} record{count === 1 ? "" : "s"} · Period {periodKey}
+      </p>
+      <p className="mt-1 text-xs text-muted">Company code {companyCode}</p>
+    </div>
+  );
 
   return (
-    <Card className="print-doc">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
-        <div>
-          <p className="text-sm text-muted">{companyName}</p>
-          <h2 className="text-lg font-semibold">{report.name}</h2>
-          <p className="text-sm text-muted">
-            {applied.label} - <span aria-live="polite">{count} record{count === 1 ? "" : "s"}</span>
+    <>
+      <Card className="print-doc">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
+          <div>
+            <p className="text-sm text-muted">{companyName}</p>
+            <h2 className="text-lg font-semibold">{report.name}</h2>
+            <p className="text-sm text-muted">
+              {applied.label} - <span aria-live="polite">{count} record{count === 1 ? "" : "s"}</span>
+            </p>
+          </div>
+          <div className="no-print flex flex-wrap gap-2">
+            {(report.id === "bank-salary-listing" || report.id === "bank-summary" || report.id === "bank-letters" || report.id === "bank-salary-letter") && (
+              <a href={`/api/exports?type=slips&companyId=${companyId}&periodKey=${periodKey}`} download>
+                <Button>
+                  <Download aria-hidden className="size-4" /> SLIPS (.txt)
+                </Button>
+              </a>
+            )}
+            {report.id.startsWith("epf-") && (
+              <a href={`/api/exports?type=epf&companyId=${companyId}&periodKey=${periodKey}`} download>
+                <Button>
+                  <Download aria-hidden className="size-4" /> EPF C-Form (.xlsx)
+                </Button>
+              </a>
+            )}
+            {report.id.startsWith("etf-") && (
+              <a href={`/api/exports?type=etf&companyId=${companyId}&periodKey=${periodKey}`} download>
+                <Button>
+                  <Download aria-hidden className="size-4" /> ETF Return (.xlsx)
+                </Button>
+              </a>
+            )}
+            <Button variant="primary" onClick={() => setDocPreview(true)}>
+              <Eye aria-hidden className="size-4" /> Print preview
+            </Button>
+            <Button onClick={doPrint}>
+              <Printer aria-hidden className="size-4" /> Print
+            </Button>
+            <Button onClick={onExport}>
+              <Download aria-hidden className="size-4" /> Export Excel
+            </Button>
+          </div>
+        </div>
+
+        {/* Screen: paginated browse (old "quick look") */}
+        <div className="screen-only">
+          <ReportDocumentBody
+            report={report}
+            out={out}
+            slips={slipsPaged}
+            rows={out.columns.length > 0 ? rowsPaged : undefined}
+          />
+          {((out.columns.length > 0 && pages > 1) || (out.slips && slipPages > 1)) && (
+            <Pager page={page} pages={out.slips ? slipPages : pages} setPage={setPage} />
+          )}
+        </div>
+
+        {/* Print: full document (all records), like Crystal To Printer */}
+        <div className="print-only">
+          {docHeader}
+          <ReportDocumentBody report={report} out={out} dense />
+          <p className="border-t border-line px-5 py-3 text-xs text-muted">
+            Generated from local SQLite payroll data · {companyCode} · {periodKey}
           </p>
         </div>
-        <div className="no-print flex flex-wrap gap-2">
-          {(report.id === "bank-salary-listing" || report.id === "bank-summary" || report.id === "bank-letters" || report.id === "bank-salary-letter") && (
-            <a href={`/api/exports?type=slips&companyId=${companyId}&periodKey=${periodKey}`} download>
-              <Button>
-                <Download aria-hidden className="size-4" /> SLIPS (.txt)
-              </Button>
-            </a>
-          )}
-          {report.id.startsWith("epf-") && (
-            <a href={`/api/exports?type=epf&companyId=${companyId}&periodKey=${periodKey}`} download>
-              <Button>
-                <Download aria-hidden className="size-4" /> EPF C-Form (.xlsx)
-              </Button>
-            </a>
-          )}
-          {report.id.startsWith("etf-") && (
-            <a href={`/api/exports?type=etf&companyId=${companyId}&periodKey=${periodKey}`} download>
-              <Button>
-                <Download aria-hidden className="size-4" /> ETF Return (.xlsx)
-              </Button>
-            </a>
-          )}
-          <Button onClick={onPrint}>
-            <Printer aria-hidden className="size-4" /> Print
-          </Button>
-          <Button onClick={onExport}>
-            <Download aria-hidden className="size-4" /> Export Excel
-          </Button>
-        </div>
-      </div>
 
-      {out.slips && (
-        <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
-          {out.slips.slice(page * 4, page * 4 + 4).map(({ emp, pay }) => (
-            <article key={emp.id} className="rounded-lg border border-line p-4 text-sm" aria-label={`Payslip for ${emp.name}`}>
-              <header className="mb-3 border-b border-line pb-2">
-                <p className="font-semibold">{emp.name}</p>
-                <p className="text-muted">No. {emp.empNo} - {emp.designation}</p>
-              </header>
-              <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
-                <dt>Basic</dt><dd className="text-right">{money(pay.basic)}</dd>
-                <dt>Allowance</dt><dd className="text-right">{money(pay.allowance)}</dd>
-                <dt className="font-medium">Gross</dt><dd className="text-right font-medium">{money(pay.gross)}</dd>
-                <dt>EPF (8%)</dt><dd className="text-right">-{money(pay.epfEmployee)}</dd>
-                <dt>PAYE</dt><dd className="text-right">-{money(pay.paye)}</dd>
-                <dt className="border-t border-line pt-1 font-semibold">Net pay</dt><dd className="border-t border-line pt-1 text-right font-semibold">{money(pay.net)}</dd>
-              </dl>
-            </article>
-          ))}
-        </div>
-      )}
+        <p className="no-print border-t border-line px-5 py-3 text-xs text-muted">
+          Screen shows pages for browsing. <strong>Print preview</strong> opens the full document (old To Screen).{" "}
+          <strong>Print</strong> sends every record to the printer.
+        </p>
+      </Card>
 
-      {out.letters && !out.slips && (
-        <div className="space-y-4 p-5">
-          {out.letters.map((l) => (
-            <article key={l.title} className="rounded-lg border border-line bg-surface-2 p-5 text-sm leading-relaxed">
-              <h3 className="mb-3 font-semibold">{l.title}</h3>
-              {l.lines.map((line, i) => (
-                <p key={i} className={line === "" ? "h-3" : undefined}>{line}</p>
-              ))}
-            </article>
-          ))}
+      <Dialog
+        open={docPreview}
+        onClose={() => setDocPreview(false)}
+        title="Print preview"
+        description={`${report.name} · ${applied.label} · ${count} records — full document (like ReadyPay To Screen)`}
+        className="no-print max-w-5xl"
+        footer={
+          <>
+            <Button onClick={() => setDocPreview(false)}>Close</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                doPrint();
+              }}
+            >
+              <Printer aria-hidden className="size-4" /> Print
+            </Button>
+          </>
+        }
+      >
+        <div className="print-doc rounded border border-line bg-white text-black">
+          {docHeader}
+          <ReportDocumentBody report={report} out={out} dense />
+          <p className="border-t border-line px-5 py-3 text-xs text-muted">
+            Full document preview · {companyCode} · {periodKey} · {count} records
+          </p>
         </div>
-      )}
-
-      {out.columns.length > 0 && (
-        <div className="overflow-x-auto" role="region" aria-label={`${report.name} table`} tabIndex={0}>
-          <table className="w-full min-w-[36rem] border-collapse text-sm">
-            <caption className="sr-only">{report.name} preview</caption>
-            <thead>
-              <tr className="border-b border-line bg-surface-2 text-left">
-                {out.columns.map((c, i) => (
-                  <th key={c} scope="col" className={cn("px-4 py-2.5 font-semibold", out.numeric.includes(i) && "text-right")}>
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rowsPaged.map((r, ri) =>
-                r.header ? (
-                  <tr key={ri} className="bg-brand-soft">
-                    <th scope="colgroup" colSpan={out.columns.length} className="px-4 py-2 text-left font-semibold text-brand-soft-fg">
-                      {r.header}
-                    </th>
-                  </tr>
-                ) : (
-                  <tr key={ri} className={cn("border-b border-line last:border-0", r.total && "bg-surface-2 font-semibold")}>
-                    {r.cells.map((c, ci) => (
-                      <td key={ci} className={cn("whitespace-nowrap px-4 py-2", out.numeric.includes(ci) && "text-right tabular-nums")}>
-                        {c}
-                      </td>
-                    ))}
-                  </tr>
-                ),
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {((out.columns.length > 0 && pages > 1) || (out.slips && slipPages > 1)) && (
-        <Pager page={page} pages={out.slips ? slipPages : pages} setPage={setPage} />
-      )}
-      <p className="border-t border-line px-5 py-3 text-xs text-muted">Generated from local SQLite payroll data using active Sri Lankan EPF / ETF / APIT rules.</p>
-    </Card>
+      </Dialog>
+    </>
   );
 }
 
