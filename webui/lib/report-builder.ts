@@ -46,6 +46,20 @@ export type YearLedgerBundle = {
   }[];
 };
 
+export type IndividualMonthRow = {
+  periodKey: string;
+  label: string;
+  pay: PayslipCalc;
+};
+
+export type PeriodTotals = {
+  headcount: number;
+  gross: number;
+  epfEmployee: number;
+  paye: number;
+  net: number;
+};
+
 export type BuildInput = {
   report: Report;
   company: Company;
@@ -64,6 +78,10 @@ export type BuildInput = {
   yearLedgers?: YearLedgerBundle | null;
   /** When true, use inp.employees as-is (already filtered to paid-that-month slip holders). */
   paidMonthRoster?: boolean;
+  /** Real monthly slips for Individual Pay (no invented Jul–Dec rows). */
+  individualMonths?: IndividualMonthRow[];
+  /** Prior month totals for Reconciliation (no invented 97% previous). */
+  previousPeriodTotals?: PeriodTotals | null;
 };
 
 /** Month indexes 0-11 for first half (Jan-Jun) or second half (Jul-Dec). */
@@ -143,9 +161,15 @@ export function buildReport(inp: BuildInput): ReportOutput {
     case "individual-pay": {
       const e = emps[0];
       if (!e) return simple(["Month"], [], []);
-      const p = payOf(e);
-      const m = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      return simple(["Month", "Basic", "Allowance", "Gross", "EPF (8%)", "PAYE", "Net"], [1, 2, 3, 4, 5, 6], m.map((x) => [`${x} 2026`, money(p.basic), money(p.allowance), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)]));
+      const hist = inp.individualMonths ?? [];
+      // Prefer stored year slips; otherwise one selected month only — never invent Jul–Dec.
+      const rows = hist.length
+        ? hist.map((m) => [m.label, money(m.pay.basic), money(m.pay.allowance), money(m.pay.gross), money(m.pay.epfEmployee), money(m.pay.paye), money(m.pay.net)] as Cell[])
+        : (() => {
+            const p = payOf(e);
+            return [[periodLabel, money(p.basic), money(p.allowance), money(p.gross), money(p.epfEmployee), money(p.paye), money(p.net)] as Cell[]];
+          })();
+      return simple(["Month", "Basic", "Allowance", "Gross", "EPF (8%)", "PAYE", "Net"], [1, 2, 3, 4, 5, 6], rows);
     }
     case "salary-particulars": {
       const e = emps[0];
@@ -215,8 +239,31 @@ export function buildReport(inp: BuildInput): ReportOutput {
       return simple(["Department", "Employees", "Gross", "Deductions", "Net"], [1, 2, 3, 4], depts.map((d) => { const g = pays.filter((x) => x.e.department === d); return [d, g.length, money(sum(g.map((x) => x.p.gross))), money(sum(g.map((x) => x.p.deductions))), money(sum(g.map((x) => x.p.net)))]; }));
     }
     case "reconciliation": {
-      const items: [string, number][] = [["Headcount", emps.length], ["Gross pay", totalOf((p) => p.gross)], ["EPF (employee)", totalOf((p) => p.epfEmployee)], ["PAYE", totalOf((p) => p.paye)], ["Net pay", totalOf((p) => p.net)]];
-      return simple(["Item", "Previous month", periodLabel, "Change"], [1, 2, 3], items.map(([n, v]) => { const prev = Math.round(v * 0.97); return [n, money(prev), money(v), money(v - prev)]; }));
+      const cur: PeriodTotals = {
+        headcount: emps.length,
+        gross: totalOf((p) => p.gross),
+        epfEmployee: totalOf((p) => p.epfEmployee),
+        paye: totalOf((p) => p.paye),
+        net: totalOf((p) => p.net),
+      };
+      const prev = inp.previousPeriodTotals;
+      const rows: [string, number | null, number][] = [
+        ["Headcount", prev ? prev.headcount : null, cur.headcount],
+        ["Gross pay", prev ? prev.gross : null, cur.gross],
+        ["EPF (employee)", prev ? prev.epfEmployee : null, cur.epfEmployee],
+        ["PAYE", prev ? prev.paye : null, cur.paye],
+        ["Net pay", prev ? prev.net : null, cur.net],
+      ];
+      return simple(
+        ["Item", "Previous month", periodLabel, "Change"],
+        [1, 2, 3],
+        rows.map(([n, p, v]) => [
+          n,
+          p == null ? "—" : n === "Headcount" ? p : money(p),
+          n === "Headcount" ? v : money(v),
+          p == null ? "—" : n === "Headcount" ? v - p : money(v - p),
+        ]),
+      );
     }
     case "company-summary":
       return simple(["Item", "Amount (Rs.)"], [1], [["Employees paid", emps.length], ["Total basic", money(totalOf((p) => p.basic))], ["Total allowances", money(totalOf((p) => p.allowance))], ["Gross pay", money(totalOf((p) => p.gross))], ["EPF employee", money(totalOf((p) => p.epfEmployee))], ["EPF employer", money(totalOf((p) => p.epfCompany))], ["ETF", money(totalOf((p) => p.etf))], ["PAYE", money(totalOf((p) => p.paye))], ["Net pay", money(totalOf((p) => p.net))]]);
@@ -258,15 +305,14 @@ export function buildReport(inp: BuildInput): ReportOutput {
     case "etf-biannual": {
       const idxs = halfMonthIndexes(inp.periodKey);
       const byEmp = new Map((inp.yearLedgers?.epfEtf ?? []).map((r) => [r.empId, r]));
-      if (byEmp.size) {
-        const list = emps.filter((e) => byEmp.has(e.id));
-        const rows = list.map((e) => {
-          const led = byEmp.get(e.id)!;
-          return [e.empNo, e.name, led.epfNo || e.epfNo, money(sumMonths(led.etf, idxs))] as Cell[];
-        });
-        return simple(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], rows, true);
-      }
-      return perEmployee(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], (e) => [e.empNo, e.name, e.epfNo, money(payOf(e).etf * 6)], [3]);
+      // Never invent half-year totals from a single month × 6.
+      if (!byEmp.size) return simple(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], []);
+      const list = emps.filter((e) => byEmp.has(e.id));
+      const rows = list.map((e) => {
+        const led = byEmp.get(e.id)!;
+        return [e.empNo, e.name, led.epfNo || e.epfNo, money(sumMonths(led.etf, idxs))] as Cell[];
+      });
+      return simple(["No.", "Name", "EPF No.", "ETF 3% (Rs.)"], [3], rows, true);
     }
     case "epf-monthly": {
       return perEmployee(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], (e) => {
@@ -280,44 +326,36 @@ export function buildReport(inp: BuildInput): ReportOutput {
         ? Array.from({ length: Math.max(1, Number(inp.periodKey?.slice(5, 7) || 12)) }, (_, i) => i)
         : halfMonthIndexes(inp.periodKey);
       const byEmp = new Map((inp.yearLedgers?.epfEtf ?? []).map((r) => [r.empId, r]));
-      if (byEmp.size) {
-        const list = emps.filter((e) => byEmp.has(e.id));
-        const rows = list.map((e) => {
-          const led = byEmp.get(e.id)!;
-          const em = sumMonths(led.epfEmployee, idxs);
-          const co = sumMonths(led.epfCompany, idxs);
-          return [e.empNo, e.name, led.epfNo || e.epfNo, money(em), money(co), money(em + co)] as Cell[];
-        });
-        return simple(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], rows, true);
+      // Never invent YTD / half-year from one month × N.
+      if (!byEmp.size) {
+        return simple(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], []);
       }
-      const m = idxs.length;
-      return perEmployee(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], (e) => {
-        const p = payOf(e);
-        return [e.empNo, e.name, e.epfNo, money(p.epfEmployee * m), money(p.epfCompany * m), money((p.epfEmployee + p.epfCompany) * m)];
-      }, [3, 4, 5]);
+      const list = emps.filter((e) => byEmp.has(e.id));
+      const rows = list.map((e) => {
+        const led = byEmp.get(e.id)!;
+        const em = sumMonths(led.epfEmployee, idxs);
+        const co = sumMonths(led.epfCompany, idxs);
+        return [e.empNo, e.name, led.epfNo || e.epfNo, money(em), money(co), money(em + co)] as Cell[];
+      });
+      return simple(["No.", "Name", "EPF No.", "Employee 8%", "Employer 12%", "Total 20%"], [3, 4, 5], rows, true);
     }
     default: {
       if (report.id === "tax-bi-annual") {
         const idxs = halfMonthIndexes(inp.periodKey);
         const byEmp = new Map((inp.yearLedgers?.tax ?? []).map((r) => [r.empId, r]));
-        if (byEmp.size) {
-          const list = emps.filter((e) => byEmp.has(e.id));
-          const rows = list.map((e) => {
-            const led = byEmp.get(e.id)!;
-            return [
-              e.empNo,
-              e.name,
-              money(sumMonths(led.gross, idxs)),
-              money(sumMonths(led.taxable, idxs)),
-              money(sumMonths(led.tax, idxs)),
-            ] as Cell[];
-          });
-          return simple(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], rows, true);
-        }
-        return perEmployee(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], (e) => {
-          const p = payOf(e);
-          return [e.empNo, e.name, money(p.gross * 6), money(p.taxableGross * 6), money(p.paye * 6)];
-        }, [2, 3, 4]);
+        if (!byEmp.size) return simple(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], []);
+        const list = emps.filter((e) => byEmp.has(e.id));
+        const rows = list.map((e) => {
+          const led = byEmp.get(e.id)!;
+          return [
+            e.empNo,
+            e.name,
+            money(sumMonths(led.gross, idxs)),
+            money(sumMonths(led.taxable, idxs)),
+            money(sumMonths(led.tax, idxs)),
+          ] as Cell[];
+        });
+        return simple(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], rows, true);
       }
       return perEmployee(["No.", "Name", "Gross", "Taxable", "PAYE (Rs.)"], [2, 3, 4], (e) => {
         const p = payOf(e);

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/auth";
-import { getPeriodHistory, getYearLedgers } from "@/lib/server/db";
+import { getEmployeeYearPayslips, getPeriodHistory, getYearLedgers } from "@/lib/server/db";
 
 export const runtime = "nodejs";
 
@@ -13,10 +13,12 @@ export async function GET(req: Request) {
   const companyId = url.searchParams.get("companyId") ?? "c001";
   const periodKey = url.searchParams.get("periodKey") ?? "2026-12";
   const taxYear = url.searchParams.get("taxYear") ?? periodKey.slice(0, 4);
+  const empId = url.searchParams.get("empId");
   const data = getPeriodHistory(companyId, periodKey);
   const ledgers = getYearLedgers(companyId, taxYear);
+  const empYearPayslips = empId ? getEmployeeYearPayslips(companyId, empId, taxYear) : undefined;
   return NextResponse.json(
-    { ...data, taxYear, yearLedgers: ledgers },
+    { ...data, taxYear, yearLedgers: ledgers, empYearPayslips },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

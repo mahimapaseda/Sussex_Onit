@@ -5,9 +5,18 @@ import { SelectField } from "@/components/ui/form";
 import { Card, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { months, reports } from "@/lib/demo-data";
-import { buildReport, reportRecordCount, type Filters, type ReportOutput, type YearLedgerBundle } from "@/lib/report-builder";
+import {
+  buildReport,
+  reportRecordCount,
+  type Filters,
+  type IndividualMonthRow,
+  type PeriodTotals,
+  type ReportOutput,
+  type YearLedgerBundle,
+} from "@/lib/report-builder";
 import { paidMonthEmployees } from "@/lib/paid-month";
 import { useStore } from "@/lib/store";
+import type { PayslipCalc } from "@/lib/types";
 import { cn, downloadExcel, money } from "@/lib/utils";
 import { ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Download, FileSearch, Printer, Settings2, Star } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +26,29 @@ import { useState } from "react";
 const YEAR_LEDGER_REPORTS = new Set(["epf-biannual", "epf-as-at", "etf-biannual", "tax-bi-annual"]);
 
 const defaultFilters: Filters = { employeeId: "all", department: "all", grouping: "none", sorting: "empNo" };
+
+function previousPeriodKey(periodKey: string): string {
+  const [y, m] = periodKey.split("-").map(Number);
+  const d = new Date(y, m - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function periodLabelFromKey(periodKey: string): string {
+  const [y, m] = periodKey.split("-").map(Number);
+  return `${months[m - 1]} ${y}`;
+}
+
+function totalsFromSlips(slips: Record<string, PayslipCalc>): PeriodTotals | null {
+  const list = Object.values(slips);
+  if (!list.length) return null;
+  return {
+    headcount: list.length,
+    gross: list.reduce((s, p) => s + (p.gross || 0), 0),
+    epfEmployee: list.reduce((s, p) => s + (p.epfEmployee || 0), 0),
+    paye: list.reduce((s, p) => s + (p.paye || 0), 0),
+    net: list.reduce((s, p) => s + (p.net || 0), 0),
+  };
+}
 
 export default function ReportPage() {
   const { id } = useParams<{ id: string }>();
@@ -65,6 +97,8 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
   const [error, setError] = useState("");
   const [page, setPage] = useState(0);
   const [yearLedgers, setYearLedgers] = useState<YearLedgerBundle | null>(null);
+  const [individualMonths, setIndividualMonths] = useState<IndividualMonthRow[]>([]);
+  const [previousPeriodTotals, setPreviousPeriodTotals] = useState<PeriodTotals | null>(null);
 
   const fav = favourites.includes(report.id);
   const active = companyEmployees.filter((e) => e.status !== "Resigned");
@@ -87,24 +121,62 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     setPage(0);
     const pk = `${year}-${String(month + 1).padStart(2, "0")}`;
     await loadPeriodHistory(company.id, pk);
-    if (YEAR_LEDGER_REPORTS.has(report.id)) {
+
+    let nextLedgers: YearLedgerBundle | null = null;
+    let nextIndividual: IndividualMonthRow[] = [];
+    let nextPrevTotals: PeriodTotals | null = null;
+
+    if (YEAR_LEDGER_REPORTS.has(report.id) || report.id === "individual-pay") {
       try {
+        const empQ =
+          report.id === "individual-pay" && draft.employeeId !== "all"
+            ? `&empId=${encodeURIComponent(draft.employeeId)}`
+            : "";
         const res = await fetch(
-          `/api/history?companyId=${encodeURIComponent(company.id)}&periodKey=${encodeURIComponent(pk)}&taxYear=${encodeURIComponent(String(year))}`,
+          `/api/history?companyId=${encodeURIComponent(company.id)}&periodKey=${encodeURIComponent(pk)}&taxYear=${encodeURIComponent(String(year))}${empQ}`,
           { cache: "no-store" },
         );
         if (res.ok) {
-          const data = (await res.json()) as { yearLedgers?: YearLedgerBundle };
-          setYearLedgers(data.yearLedgers ?? null);
-        } else {
-          setYearLedgers(null);
+          const data = (await res.json()) as {
+            yearLedgers?: YearLedgerBundle;
+            empYearPayslips?: { periodKey: string; pay: PayslipCalc }[];
+          };
+          nextLedgers = data.yearLedgers ?? null;
+          if (data.empYearPayslips?.length) {
+            nextIndividual = data.empYearPayslips.map((row) => ({
+              periodKey: row.periodKey,
+              label: periodLabelFromKey(row.periodKey),
+              pay: row.pay,
+            }));
+          }
         }
       } catch {
-        setYearLedgers(null);
+        nextLedgers = null;
+        nextIndividual = [];
       }
-    } else {
-      setYearLedgers(null);
     }
+
+    if (report.id === "reconciliation") {
+      const prevPk = previousPeriodKey(pk);
+      await loadPeriodHistory(company.id, prevPk);
+      // State may not flush yet — fetch previous slips directly.
+      try {
+        const res = await fetch(
+          `/api/history?companyId=${encodeURIComponent(company.id)}&periodKey=${encodeURIComponent(prevPk)}`,
+          { cache: "no-store" },
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { payslips?: Record<string, PayslipCalc> };
+          nextPrevTotals = totalsFromSlips(data.payslips ?? {});
+        }
+      } catch {
+        nextPrevTotals = null;
+      }
+    }
+
+    setYearLedgers(nextLedgers);
+    setIndividualMonths(nextIndividual);
+    setPreviousPeriodTotals(nextPrevTotals);
     setApplied({ f: { ...draft }, label: `${months[month]} ${year}` });
   }
 
@@ -119,15 +191,19 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
     shellPeriodKey,
     periodClosed: selectedPeriodKey === shellPeriodKey ? periodState.closed : true,
   });
-  // Annual EPF/ETF/tax can use year ledgers even when that single month has no TRNSALA row.
-  if (noPayrollHistory && YEAR_LEDGER_REPORTS.has(report.id) && yearLedgers) {
+  // Annual EPF/ETF/tax must use ReadyPay year ledgers — never invent from Active × 6.
+  if (YEAR_LEDGER_REPORTS.has(report.id)) {
     const ledgerIds = new Set([
-      ...(yearLedgers.epfEtf ?? []).map((r) => r.empId),
-      ...(yearLedgers.tax ?? []).map((r) => r.empId),
+      ...(yearLedgers?.epfEtf ?? []).map((r) => r.empId),
+      ...(yearLedgers?.tax ?? []).map((r) => r.empId),
     ]);
     if (ledgerIds.size > 0) {
       reportEmployees = companyEmployees.filter((e) => ledgerIds.has(e.id));
       noPayrollHistory = false;
+      paidMonthRoster = true;
+    } else if (applied) {
+      reportEmployees = [];
+      noPayrollHistory = true;
       paidMonthRoster = true;
     }
   }
@@ -149,6 +225,8 @@ function ReportView({ report }: { report: (typeof reports)[number] }) {
           periodKey: selectedPeriodKey,
           yearLedgers: yearLedgers,
           paidMonthRoster,
+          individualMonths,
+          previousPeriodTotals,
         })
       : null;
   const count = out ? reportRecordCount(out) : 0;
@@ -351,8 +429,16 @@ function Preview({
       <Card>
         <EmptyState
           icon={CircleAlert}
-          title="No payroll history for this company/month"
-          description={`There is no ReadyPay payroll (TRNSALA) for ${companyCode} / ${periodKey} in the database. The old system only listed employees paid that month — Sussex PMS will not invent figures from today's Active staff. Import a newer Readypay.mdb if this month should exist.`}
+          title={
+            report.id === "epf-biannual" || report.id === "epf-as-at" || report.id === "etf-biannual" || report.id === "tax-bi-annual"
+              ? "No year ledger history for this company/year"
+              : "No payroll history for this company/month"
+          }
+          description={
+            report.id === "epf-biannual" || report.id === "epf-as-at" || report.id === "etf-biannual" || report.id === "tax-bi-annual"
+              ? `There is no ReadyPay year ledger (YEPFETF / YTax) for ${companyCode} / ${periodKey.slice(0, 4)} in the database. Sussex PMS will not invent half-year or YTD figures from today's Active staff. Import a newer Readypay.mdb if this year should exist.`
+              : `There is no ReadyPay payroll (TRNSALA) for ${companyCode} / ${periodKey} in the database. The old system only listed employees paid that month — Sussex PMS will not invent figures from today's Active staff. Import a newer Readypay.mdb if this month should exist.`
+          }
           action={<Button onClick={onReset}>Reset filters</Button>}
         />
       </Card>

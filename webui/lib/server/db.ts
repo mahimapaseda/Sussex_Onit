@@ -556,6 +556,26 @@ function monthSeries(payload: Record<string, unknown>, prefix: string): number[]
   });
 }
 
+/** Stored slips for one employee across a calendar year (ReadyPay history). */
+export function getEmployeeYearPayslips(
+  companyId: string,
+  empId: string,
+  year: string,
+): { periodKey: string; pay: PayslipCalc }[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT period_key, payload_json FROM processed_payslips
+       WHERE company_id = ? AND emp_id = ? AND period_key LIKE ?
+       ORDER BY period_key`,
+    )
+    .all(companyId, empId, `${year}-%`)
+    .map((r) => ({
+      periodKey: String(r.period_key),
+      pay: JSON.parse(String(r.payload_json)) as PayslipCalc,
+    }));
+}
+
 export function getYearLedgers(
   companyId: string,
   taxYear: string,
